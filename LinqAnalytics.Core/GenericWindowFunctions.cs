@@ -2,10 +2,22 @@ namespace NoP77svk.LinqAnalytics;
 
 using System;
 using System.Collections.Generic;
-using System.Text;
 
 public static class GenericWindowFunctions
 {
+    /// <summary>
+    /// Detect if <paramref name="windowCandidateRow"/> falls inside the window for <paramref name="incomingRow"/>.
+    /// </summary>
+    /// <typeparam name="TDataRow"></typeparam>
+    /// <param name="incomingRow"></param>
+    /// <param name="windowCandidateRow"></param>
+    /// <returns><list type="bullet">
+    ///     <item>0 = yes, inside the window => will be returned</item>
+    ///     <item>&lt; 0 = is below the window => must fall out of the candidate items queue</item>
+    ///     <item>&gt; 0 = is above the window => must be enqueued inside the candidate items queue, waiting</item>
+    /// </list></returns>
+    public delegate int InWindowEvaluator<in TDataRow>(TDataRow incomingRow, TDataRow windowCandidateRow);
+
     // 2do! Rework to return IGrouping<TPartitionKey, TAnalysedRow>.
     public static IEnumerable<(TPartitionKey Key, TAnalysedRow Row)> PartitionBy<TDataRow, TAnalysedRow, TPartitionKey>(
         this IEnumerable<TDataRow> data,
@@ -16,15 +28,15 @@ public static class GenericWindowFunctions
         .GroupBy(keySelector)
         .SelectMany(
             collectionSelector: group => dataRowProcessor(group),
-            resultSelector: (group, coll) => (Key: group.Key, Row: coll)
+            resultSelector: (group, coll) => (group.Key, Row: coll)
         );
 
     // note: This deals with "rows/range between X preceding and current row" scenario only.
-    // 2do! Update for "between X preceding and Y following" scenarios.
+    // 2do! Update for "between X preceding and Y following" scenarios...
     // 2do! Add tests!
     public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowBy<TDataRow>(
         this IEnumerable<TDataRow> inputData,
-        Func<TDataRow, TDataRow, bool> inWindowEvaluator,
+        InWindowEvaluator<TDataRow> inWindowComparer,
         Func<Queue<TDataRow>> windowQueueInitialiser
     )
     {
@@ -33,7 +45,7 @@ public static class GenericWindowFunctions
         foreach (TDataRow inputRow in inputData)
         {
             // throw away waiting data rows that fall out of the current inputRow's window
-            while (waitQueue.TryPeek(out TDataRow waitingRow) && !inWindowEvaluator(waitingRow, inputRow))
+            while (waitQueue.TryPeek(out TDataRow waitingRow) && inWindowComparer(waitingRow, inputRow) != 0)
             {
                 waitQueue.Dequeue();
             }
@@ -41,7 +53,7 @@ public static class GenericWindowFunctions
             waitQueue.Enqueue(inputRow);
 
             Queue<TDataRow> windowQueue = windowQueueInitialiser();
-            while (waitQueue.TryPeek(out TDataRow waitingRow) && inWindowEvaluator(waitingRow, inputRow))
+            while (waitQueue.TryPeek(out TDataRow waitingRow) && inWindowComparer(waitingRow, inputRow) == 0)
             {
                 windowQueue.Enqueue(waitingRow);
             }
@@ -52,26 +64,26 @@ public static class GenericWindowFunctions
 
     public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowBy<TDataRow>(
         this IEnumerable<TDataRow> inputData,
-        Func<TDataRow, TDataRow, bool> inWindowEvaluator
+        InWindowEvaluator<TDataRow> inWindowComparer
     )
-        => inputData.WindowBy(inWindowEvaluator, () => new Queue<TDataRow>());
+        => inputData.WindowBy(inWindowComparer, () => new Queue<TDataRow>());
 
     public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowOrderBy<TDataRow, TOrderKey>(
         this IEnumerable<TDataRow> inputData,
         Func<TDataRow, TOrderKey> orderKeySelector,
-        Func<TDataRow, TDataRow, bool> inWindowEvaluator,
+        InWindowEvaluator<TDataRow> inWindowComparer,
         Func<Queue<TDataRow>> windowQueueInitialiser
     )
         where TOrderKey : IComparable
         => inputData
         .OrderBy(orderKeySelector)
-        .WindowBy(inWindowEvaluator, windowQueueInitialiser);
+        .WindowBy(inWindowComparer, windowQueueInitialiser);
 
     public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowOrderBy<TDataRow, TOrderKey>(
         this IEnumerable<TDataRow> inputData,
         Func<TDataRow, TOrderKey> orderKeySelector,
-        Func<TDataRow, TDataRow, bool> inWindowEvaluator
+        InWindowEvaluator<TDataRow> inWindowComparer
     )
         where TOrderKey : IComparable
-        => inputData.WindowOrderBy(orderKeySelector, inWindowEvaluator, () => new Queue<TDataRow>());
+        => inputData.WindowOrderBy(orderKeySelector, inWindowComparer, () => new Queue<TDataRow>());
 }
