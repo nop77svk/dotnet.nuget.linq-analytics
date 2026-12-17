@@ -6,7 +6,7 @@ using Xunit;
 public class WindowByTests
 {
     [Fact]
-    public void WindowBy_With_RangeBetweenOnePrecedingAndOneFollowing()
+    public void WindowBy_With_RangeBetween_OnePreceding_And_OneFollowing()
     {
         // Arrange
         List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
@@ -38,7 +38,7 @@ public class WindowByTests
     }
 
     [Fact]
-    public void WindowBy_With_RowsBetweenOnePrecedingAndOneFollowing()
+    public void WindowBy_With_RowsBetween_OnePreceding_And_OneFollowing()
     {
         // Arrange
         List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
@@ -56,6 +56,30 @@ public class WindowByTests
 
         // Act
         IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 1));
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void WindowBy_With_RowsBetween_OnePreceding_And_CurrentRow()
+    {
+        // Arrange
+        List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
+
+        IEnumerable<(int, IEnumerable<int>)> expected = [
+            (1, [1]),
+            (2, [1, 2]),
+            (3, [2, 3]),
+            (4, [3, 4]),
+            (6, [4, 6]),
+            (7, [6, 7]),
+            (8, [7, 8]),
+            (9, [8, 9])
+        ];
+
+        // Act
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 0));
 
         // Assert
         Assert.Equal(expected, actual);
