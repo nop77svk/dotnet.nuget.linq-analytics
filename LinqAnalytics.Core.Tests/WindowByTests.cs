@@ -7,19 +7,12 @@ using Xunit;
 
 public class WindowByTests
 {
+
     [Fact]
     public void WindowBy_With_RowsBetweenOnePrecedingAndOneFollowing()
     {
         // Arrange
         List<int> testRowset = [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ];
-
-        static int RowsBetweenOnePrecedingAndOneFollowingEvaluator(int incoming, int offset, int candidate)
-            => offset switch
-            {
-                < -1 => -1,
-                > 1 => 1,
-                _ => 0
-            };
 
         IEnumerable<(int, IEnumerable<int>)> expected = [
             (1, [1, 2]),
@@ -34,7 +27,7 @@ public class WindowByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(RowsBetweenOnePrecedingAndOneFollowingEvaluator);
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(preceding: 1, following: 1));
 
         // Assert
         Assert.Equal(expected, actual);
