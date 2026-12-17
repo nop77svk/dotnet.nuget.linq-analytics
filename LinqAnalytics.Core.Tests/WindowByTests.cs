@@ -38,6 +38,38 @@ public class WindowByTests
     }
 
     [Fact]
+    public void WindowBy_With_RangeBetween_TwoPreceding_And_TwoFollowing()
+    {
+        // Arrange
+        List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
+
+        IEnumerable<(int, IEnumerable<int>)> expected = [
+            (1, [1, 2, 3]),
+            (2, [1, 2, 3, 4]),
+            (3, [1, 2, 3, 4]),
+            (4, [2, 3, 4, 6]),
+            (6, [4, 6, 7, 8]),
+            (7, [6, 7, 8, 9]),
+            (8, [6, 7, 8, 9]),
+            (9, [7, 8, 9])
+        ];
+
+        static int BasicEvaluator(int currentRow, int windowCandidateRowOffset, int windowCandidateRow)
+            => (windowCandidateRow - currentRow) switch
+            {
+                < -2 => -1,
+                > 2 => 1,
+                _ => 0
+            };
+
+        // Act
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(BasicEvaluator);
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void WindowBy_With_RowsBetween_OnePreceding_And_OneFollowing()
     {
         // Arrange
@@ -62,6 +94,30 @@ public class WindowByTests
     }
 
     [Fact]
+    public void WindowBy_With_RowsBetween_TwoPreceding_And_TwoFollowing()
+    {
+        // Arrange
+        List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
+
+        IEnumerable<(int, IEnumerable<int>)> expected = [
+            (1, [1, 2, 3]),
+            (2, [1, 2, 3, 4]),
+            (3, [1, 2, 3, 4, 6]),
+            (4, [2, 3, 4, 6, 7]),
+            (6, [3, 4, 6, 7, 8]),
+            (7, [4, 6, 7, 8, 9]),
+            (8, [6, 7, 8, 9]),
+            (9, [7, 8, 9])
+        ];
+
+        // Act
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-2, 2));
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void WindowBy_With_RowsBetween_OnePreceding_And_CurrentRow()
     {
         // Arrange
@@ -80,6 +136,54 @@ public class WindowByTests
 
         // Act
         IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 0));
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void WindowBy_With_RowsBetween_UnboundedPreceding_And_CurrentRow()
+    {
+        // Arrange
+        List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
+
+        IEnumerable<(int, IEnumerable<int>)> expected = [
+            (1, [1]),
+            (2, [1, 2]),
+            (3, [1, 2, 3]),
+            (4, [1, 2, 3, 4]),
+            (6, [1, 2, 3, 4, 6]),
+            (7, [1, 2, 3, 4, 6, 7]),
+            (8, [1, 2, 3, 4, 6, 7, 8]),
+            (9, [1, 2, 3, 4, 6, 7, 8, 9])
+        ];
+
+        // Act
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(null, 0));
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void WindowBy_With_RowsBetween_CurrentRow_And_UnboundedFollowing()
+    {
+        // Arrange
+        List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
+
+        IEnumerable<(int, IEnumerable<int>)> expected = [
+            (1, [1, 2, 3, 4, 6, 7, 8, 9]),
+            (2, [2, 3, 4, 6, 7, 8, 9]),
+            (3, [3, 4, 6, 7, 8, 9]),
+            (4, [4, 6, 7, 8, 9]),
+            (6, [6, 7, 8, 9]),
+            (7, [7, 8, 9]),
+            (8, [8, 9]),
+            (9, [9])
+        ];
+
+        // Act
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(0, null));
 
         // Assert
         Assert.Equal(expected, actual);

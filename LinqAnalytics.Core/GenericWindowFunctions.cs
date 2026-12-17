@@ -80,7 +80,7 @@ public static class GenericWindowFunctions
             }
         }
 
-        // 2do! spool the rest
+        // spool the rest
         while (currentRowNode is not null)
         {
             while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, -currentRowIndex, queue.First.Value) < 0)
