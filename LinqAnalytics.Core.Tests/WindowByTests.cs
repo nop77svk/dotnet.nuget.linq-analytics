@@ -55,7 +55,7 @@ public class WindowByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(1, 1));
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 1));
 
         // Assert
         Assert.Equal(expected, actual);
