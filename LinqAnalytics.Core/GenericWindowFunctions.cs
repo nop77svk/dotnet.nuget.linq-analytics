@@ -6,14 +6,14 @@ using System.Collections.Generic;
 public static class GenericWindowFunctions
 {
     /// <summary>
-    /// Detect if <paramref name="windowCandidateRow"/> with offset <paramref name="windowCandidateRowOffset"/> from <paramref name="incomingRow"/> falls inside its window.
+    /// Detect if <paramref name="windowCandidateRow"/> with offset <paramref name="windowCandidateRowOffset"/> from <paramref name="currentRow"/> falls inside its window.
     /// </summary>
     /// <returns><list type="bullet">
     ///     <item>0 = yes, inside the window => will be returned</item>
     ///     <item>&lt; 0 = is below the window => must fall out of the candidate items queue</item>
     ///     <item>&gt; 0 = is above the window => must be enqueued inside the candidate items queue, waiting</item>
     /// </list></returns>
-    public delegate int InWindowEvaluator<in TDataRow>(TDataRow incomingRow, int windowCandidateRowOffset, TDataRow windowCandidateRow);
+    public delegate int InWindowEvaluator<in TDataRow>(TDataRow currentRow, int windowCandidateRowOffset, TDataRow windowCandidateRow);
 
     // 2do! Rework to return IGrouping<TPartitionKey, TAnalysedRow>.
     public static IEnumerable<(TPartitionKey Key, TAnalysedRow Row)> PartitionBy<TDataRow, TAnalysedRow, TPartitionKey>(
@@ -28,32 +28,90 @@ public static class GenericWindowFunctions
             resultSelector: (group, coll) => (group.Key, Row: coll)
         );
 
-    // note: This deals with "rows/range between X preceding and current row" scenario only.
-    // 2do! Update for "between X preceding and Y following" scenarios...
-    // 2do! Add tests!
+    // 2do! Add the row offsets processing!
     public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowBy<TDataRow>(
         this IEnumerable<TDataRow> inputData,
-        InWindowEvaluator<TDataRow> inWindowComparer
+        InWindowEvaluator<TDataRow> inWindowEvaluator
     )
     {
-        LinkedList<TDataRow> windowPreceding = new LinkedList<TDataRow>();
-        LinkedList<TDataRow> windowFollowing = new LinkedList<TDataRow>();
+        LinkedList<TDataRow> queue = new LinkedList<TDataRow>();
+        LinkedListNode<TDataRow>? currentRowNode = null;
+        LinkedListNode<TDataRow>? lastInWindowRowNode = null;
 
         foreach (TDataRow inputRow in inputData)
         {
-            // 2do!
+            queue.AddLast(inputRow);
+            currentRowNode ??= queue.Last;
+            if (inWindowEvaluator(currentRowNode.Value, 0, inputRow) == 0)
+            {
+                lastInWindowRowNode = queue.Last;
+                continue;
+            }
+
+            while (inWindowEvaluator(currentRowNode.Value, 0, inputRow) > 0)
+            {
+                IEnumerable<TDataRow> window = queue.EnumerateNodes()
+                    .TakeWhile(node => node.Previous != lastInWindowRowNode)
+                    .Select(node => node.Value)
+                    .ToList();
+
+                yield return (InputRow: currentRowNode.Value, window);
+
+                currentRowNode = currentRowNode.Next;
+
+                while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, 0, queue.First.Value) < 0)
+                {
+                    queue.RemoveFirst();
+                }
+            }
+
+            while (lastInWindowRowNode?.Next is not null && inWindowEvaluator(currentRowNode.Value, 0, lastInWindowRowNode.Next.Value) == 0)
+            {
+                lastInWindowRowNode = lastInWindowRowNode.Next;
+            }
         }
 
-        throw new NotImplementedException();
+        // 2do! spool the rest
+        while (currentRowNode is not null)
+        {
+            while (lastInWindowRowNode?.Next is not null && inWindowEvaluator(currentRowNode.Value, 0, lastInWindowRowNode.Next.Value) == 0)
+            {
+                lastInWindowRowNode = lastInWindowRowNode.Next;
+            }
+
+            IEnumerable<TDataRow> window = queue.EnumerateNodes()
+                .TakeWhile(node => node.Previous != lastInWindowRowNode)
+                .Select(node => node.Value)
+                .ToList();
+
+            yield return (InputRow: currentRowNode.Value, window);
+
+            currentRowNode = currentRowNode.Next;
+
+            while (currentRowNode is not null && queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, 0, queue.First.Value) < 0)
+            {
+                queue.RemoveFirst();
+            }
+        }
     }
 
     public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowOrderBy<TDataRow, TOrderKey>(
         this IEnumerable<TDataRow> inputData,
         Func<TDataRow, TOrderKey> orderKeySelector,
-        InWindowEvaluator<TDataRow> inWindowComparer
+        InWindowEvaluator<TDataRow> inWindowEvaluator
     )
         where TOrderKey : IComparable
         => inputData
         .OrderBy(orderKeySelector)
-        .WindowBy(inWindowComparer);
+        .WindowBy(inWindowEvaluator);
+
+    private static IEnumerable<LinkedListNode<T>> EnumerateNodes<T>(this LinkedList<T> input)
+    {
+        LinkedListNode<T>? theNode = input.First;
+        while (theNode is not null)
+        {
+            yield return theNode;
+            theNode = theNode.Next;
+        }
+    }
 }
