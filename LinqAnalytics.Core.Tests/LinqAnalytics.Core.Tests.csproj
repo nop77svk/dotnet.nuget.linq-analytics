@@ -5,8 +5,8 @@
         <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
         <IsPackable>false</IsPackable>
 
-		<RootNamespace>NoP77svk.LinqAnalytics.Tests</RootNamespace>
-		<AssemblyName>NoP77svk.LinqAnalytics.Tests</AssemblyName>
+		<RootNamespace>NoP77svk.LinqAnalytics.Core.Tests</RootNamespace>
+		<AssemblyName>NoP77svk.LinqAnalytics.Core.Tests</AssemblyName>
 		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
 	</PropertyGroup>
 
