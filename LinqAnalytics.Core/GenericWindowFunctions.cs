@@ -6,17 +6,14 @@ using System.Collections.Generic;
 public static class GenericWindowFunctions
 {
     /// <summary>
-    /// Detect if <paramref name="windowCandidateRow"/> falls inside the window for <paramref name="incomingRow"/>.
+    /// Detect if <paramref name="windowCandidateRow"/> with offset <paramref name="windowCandidateRowOffset"/> from <paramref name="incomingRow"/> falls inside its window.
     /// </summary>
-    /// <typeparam name="TDataRow"></typeparam>
-    /// <param name="incomingRow"></param>
-    /// <param name="windowCandidateRow"></param>
     /// <returns><list type="bullet">
     ///     <item>0 = yes, inside the window => will be returned</item>
     ///     <item>&lt; 0 = is below the window => must fall out of the candidate items queue</item>
     ///     <item>&gt; 0 = is above the window => must be enqueued inside the candidate items queue, waiting</item>
     /// </list></returns>
-    public delegate int InWindowEvaluator<in TDataRow>(TDataRow incomingRow, TDataRow windowCandidateRow);
+    public delegate int InWindowEvaluator<in TDataRow>(TDataRow incomingRow, int windowCandidateRowOffset, TDataRow windowCandidateRow);
 
     // 2do! Rework to return IGrouping<TPartitionKey, TAnalysedRow>.
     public static IEnumerable<(TPartitionKey Key, TAnalysedRow Row)> PartitionBy<TDataRow, TAnalysedRow, TPartitionKey>(
