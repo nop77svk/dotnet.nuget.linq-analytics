@@ -13,7 +13,7 @@ public class WindowByTests
         // Arrange
         List<int> testRowset = [ 1, 2, 3, 4, 5, 6, 7, 8, 9 ];
 
-        GenericWindowFunctions.InWindowEvaluator<int> rowsBetweenOnePrecedingAndOneFollowingEvaluator = (incoming, offset, candidate)
+        static int RowsBetweenOnePrecedingAndOneFollowingEvaluator(int incoming, int offset, int candidate)
             => offset switch
             {
                 < -1 => -1,
@@ -34,7 +34,7 @@ public class WindowByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(rowsBetweenOnePrecedingAndOneFollowingEvaluator);
+        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(RowsBetweenOnePrecedingAndOneFollowingEvaluator);
 
         // Assert
         Assert.Equal(expected, actual);
