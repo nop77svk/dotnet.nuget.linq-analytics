@@ -69,3 +69,9 @@ dotnet_diagnostic.S2368.severity = none # Make this constructor private or simpl
 dotnet_diagnostic.S2955.severity = warning # Use a comparison to 'default(T)'
 dotnet_diagnostic.S3358.severity = none # Extract this nested ternary operation into an independent statement
 dotnet_diagnostic.S6966.severity = error # await .XyzAsync() instead
+
+
+# ================================================================================================
+# Meziantou
+
+dotnet_diagnostic.MA0007.severity = none # Make this constructor private or simplify its parameters
