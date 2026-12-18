@@ -55,6 +55,7 @@ public static class GenericWindowFunctions
             while (inWindowEvaluator(currentRowNode.Value, queue.Count - 1 - currentRowIndex, inputRow) > 0)
             {
                 IEnumerable<TDataRow> window = queue.EnumerateNodes()
+                    .SkipWhile((node, nodeIndex) => inWindowEvaluator(currentRowNode.Value, nodeIndex - currentRowIndex, node.Value) < 0)
                     .TakeWhile(node => node.Previous != lastInWindowRowNode)
                     .Select(node => node.Value)
                     .ToList();
@@ -64,11 +65,18 @@ public static class GenericWindowFunctions
                 currentRowNode = currentRowNode.Next;
                 currentRowIndex++;
 
-                while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, -currentRowIndex, queue.First.Value) < 0)
+                int firstInWindowRowIndex = queue
+                    .Select((row, rowIndex) => (RowEvaluated: inWindowEvaluator(currentRowNode.Value, rowIndex - currentRowIndex, row), OriginalRowIndex: rowIndex))
+                    .SkipWhile(x => x.RowEvaluated < 0)
+                    .Select(x => x.OriginalRowIndex)
+                    .FirstOrDefault();
+
+                while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, firstInWindowRowIndex - currentRowIndex, queue.First.Value) < 0)
                 {
                     queue.RemoveFirst();
                     currentRowIndex--;
                     lastInWindowRowIndex--;
+                    firstInWindowRowIndex--;
                 }
             }
 
@@ -83,7 +91,13 @@ public static class GenericWindowFunctions
         // spool the rest
         while (currentRowNode is not null)
         {
-            while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, -currentRowIndex, queue.First.Value) < 0)
+            int firstInWindowRowIndex = queue
+                .Select((row, rowIndex) => (RowEvaluated: inWindowEvaluator(currentRowNode.Value, rowIndex - currentRowIndex, row), OriginalRowIndex: rowIndex))
+                .SkipWhile(x => x.RowEvaluated < 0)
+                .Select(x => x.OriginalRowIndex)
+                .FirstOrDefault();
+
+            while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, firstInWindowRowIndex - currentRowIndex, queue.First.Value) < 0)
             {
                 queue.RemoveFirst();
                 currentRowIndex--;
@@ -98,6 +112,7 @@ public static class GenericWindowFunctions
             }
 
             IEnumerable<TDataRow> window = queue.EnumerateNodes()
+                .SkipWhile((node, nodeIndex) => inWindowEvaluator(currentRowNode.Value, nodeIndex - currentRowIndex, node.Value) != 0)
                 .TakeWhile(node => node.Previous != lastInWindowRowNode)
                 .Select(node => node.Value)
                 .ToList();
@@ -106,7 +121,6 @@ public static class GenericWindowFunctions
 
             currentRowNode = currentRowNode.Next;
             currentRowIndex++;
-
         }
     }
 
