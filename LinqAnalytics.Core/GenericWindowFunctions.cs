@@ -6,12 +6,12 @@ using System.Collections.Generic;
 public static class GenericWindowFunctions
 {
     /// <summary>
-    /// Detect if <paramref name="windowCandidateRow"/> with offset <paramref name="windowCandidateRowOffset"/> from <paramref name="currentRow"/> falls inside its window.
+    /// Detect if <typeparamref name="TDataRow"/> <paramref name="windowCandidateRow"/> with offset <paramref name="windowCandidateRowOffset"/> from <typeparamref name="TDataRow"/> <paramref name="currentRow"/> falls inside its window.
     /// </summary>
     /// <returns><list type="bullet">
-    ///     <item>0 = yes, inside the window => will be returned</item>
-    ///     <item>&lt; 0 = is below the window => must fall out of the candidate items queue</item>
-    ///     <item>&gt; 0 = is above the window => must be enqueued inside the candidate items queue, waiting</item>
+    ///     <item>0 = yes, is inside the window / row will be returned in the current row's analytical</item>
+    ///     <item>&lt; 0 = is already before the window / fell out of the analytical window</item>
+    ///     <item>&gt; 0 = is still beyond the window / did not yet fall into the analytical window; keeps waiting until it does</item>
     /// </list></returns>
     public delegate int InWindowEvaluator<in TDataRow>(TDataRow currentRow, int windowCandidateRowOffset, TDataRow windowCandidateRow);
 
@@ -37,86 +37,65 @@ public static class GenericWindowFunctions
         LinkedList<TDataRow> queue = new LinkedList<TDataRow>();
         LinkedListNode<TDataRow>? currentRowNode = null;
         int currentRowIndex = 0;
-        LinkedListNode<TDataRow>? lastInWindowRowNode = null;
-        int lastInWindowRowIndex = 0;
 
         foreach (TDataRow inputRow in inputData)
         {
             queue.AddLast(inputRow);
-            currentRowNode ??= queue.Last;
+
+            if (currentRowNode is null)
+            {
+                currentRowNode = queue.Last;
+                currentRowIndex = queue.Count - 1;
+            }
 
             if (inWindowEvaluator(currentRowNode.Value, queue.Count - 1 - currentRowIndex, inputRow) == 0)
             {
-                lastInWindowRowNode = queue.Last;
-                lastInWindowRowIndex = queue.Count - 1;
                 continue;
             }
 
             while (inWindowEvaluator(currentRowNode.Value, queue.Count - 1 - currentRowIndex, inputRow) > 0)
             {
-                IEnumerable<TDataRow> window = queue.EnumerateNodes()
-                    .SkipWhile((node, nodeIndex) => inWindowEvaluator(currentRowNode.Value, nodeIndex - currentRowIndex, node.Value) < 0)
-                    .TakeWhile(node => node.Previous != lastInWindowRowNode)
-                    .Select(node => node.Value)
-                    .ToList();
-
+                IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToList();
                 yield return (InputRow: currentRowNode.Value, window);
 
                 currentRowNode = currentRowNode.Next;
                 currentRowIndex++;
+                if (currentRowNode is null)
+                {
+                    break;
+                }
 
-                int firstInWindowRowIndex = queue
-                    .Select((row, rowIndex) => (RowEvaluated: inWindowEvaluator(currentRowNode.Value, rowIndex - currentRowIndex, row), OriginalRowIndex: rowIndex))
-                    .SkipWhile(x => x.RowEvaluated < 0)
-                    .Select(x => x.OriginalRowIndex)
-                    .FirstOrDefault();
-
-                while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, firstInWindowRowIndex - currentRowIndex, queue.First.Value) < 0)
+                int? firstInWindowRowIndex = GetFirstInWindowRowIndex(inWindowEvaluator, queue, currentRowNode, currentRowIndex);
+                while (firstInWindowRowIndex is not null
+                    && queue.Count > 0
+                    && inWindowEvaluator(currentRowNode.Value, (firstInWindowRowIndex ?? 0) - currentRowIndex, queue.First.Value) < 0)
                 {
                     queue.RemoveFirst();
                     currentRowIndex--;
-                    lastInWindowRowIndex--;
                     firstInWindowRowIndex--;
                 }
             }
 
-            while (lastInWindowRowNode?.Next is not null
-                && inWindowEvaluator(currentRowNode.Value, lastInWindowRowIndex + 1 - currentRowIndex, lastInWindowRowNode.Next.Value) == 0)
+            if (currentRowNode is null)
             {
-                lastInWindowRowNode = lastInWindowRowNode.Next;
-                lastInWindowRowIndex++;
+                continue;
             }
         }
 
         // spool the rest
         while (currentRowNode is not null)
         {
-            int firstInWindowRowIndex = queue
-                .Select((row, rowIndex) => (RowEvaluated: inWindowEvaluator(currentRowNode.Value, rowIndex - currentRowIndex, row), OriginalRowIndex: rowIndex))
-                .SkipWhile(x => x.RowEvaluated < 0)
-                .Select(x => x.OriginalRowIndex)
-                .FirstOrDefault();
-
-            while (queue.Count > 0 && inWindowEvaluator(currentRowNode.Value, firstInWindowRowIndex - currentRowIndex, queue.First.Value) < 0)
+            int? firstInWindowRowIndex = GetFirstInWindowRowIndex(inWindowEvaluator, queue, currentRowNode, currentRowIndex);
+            while (firstInWindowRowIndex is not null
+                && queue.Count > 0
+                && inWindowEvaluator(currentRowNode.Value, (firstInWindowRowIndex ?? 0) - currentRowIndex, queue.First.Value) < 0)
             {
                 queue.RemoveFirst();
                 currentRowIndex--;
-                lastInWindowRowIndex--;
+                firstInWindowRowIndex--;
             }
 
-            while (lastInWindowRowNode?.Next is not null
-                && inWindowEvaluator(currentRowNode.Value, lastInWindowRowIndex + 1 - currentRowIndex, lastInWindowRowNode.Next.Value) == 0)
-            {
-                lastInWindowRowNode = lastInWindowRowNode.Next;
-                lastInWindowRowIndex++;
-            }
-
-            IEnumerable<TDataRow> window = queue.EnumerateNodes()
-                .SkipWhile((node, nodeIndex) => inWindowEvaluator(currentRowNode.Value, nodeIndex - currentRowIndex, node.Value) != 0)
-                .TakeWhile(node => node.Previous != lastInWindowRowNode)
-                .Select(node => node.Value)
-                .ToList();
-
+            IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToList();
             yield return (InputRow: currentRowNode.Value, window);
 
             currentRowNode = currentRowNode.Next;
@@ -134,13 +113,30 @@ public static class GenericWindowFunctions
         .OrderBy(orderKeySelector)
         .WindowBy(inWindowEvaluator);
 
-    private static IEnumerable<LinkedListNode<T>> EnumerateNodes<T>(this LinkedList<T> input)
+    private static int? GetFirstInWindowRowIndex<TDataRow>(InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedList<TDataRow> queue, LinkedListNode<TDataRow> currentRowNode, int currentRowIndex)
+        => queue
+        .Where(_ => currentRowNode is not null)
+        .Select((row, rowIndex) => (RowEvaluated: inWindowEvaluator(currentRowNode.Value, rowIndex - currentRowIndex, row), OriginalRowIndex: rowIndex))
+        .SkipWhile(x => x.RowEvaluated < 0)
+        .Select(x => x.OriginalRowIndex)
+        .FirstOrDefault();
+
+    private static IEnumerable<TDataRow> EnumerateWindowElements<TDataRow>(InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedList<TDataRow> queue, TDataRow currentRow, int currentRowIndex)
     {
-        LinkedListNode<T>? theNode = input.First;
-        while (theNode is not null)
+        int candidateRowIndex = 0;
+        foreach (var candidateRow in queue)
         {
-            yield return theNode;
-            theNode = theNode.Next;
+            int rowEvaluated = inWindowEvaluator(currentRow, candidateRowIndex - currentRowIndex, candidateRow);
+            if (rowEvaluated == 0)
+            {
+                yield return candidateRow;
+            }
+            else if (rowEvaluated > 0)
+            {
+                break;
+            }
+
+            candidateRowIndex++;
         }
     }
 }
