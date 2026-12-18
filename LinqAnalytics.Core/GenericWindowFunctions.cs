@@ -75,11 +75,6 @@ public static class GenericWindowFunctions
                     firstInWindowRowIndex--;
                 }
             }
-
-            if (currentRowNode is null)
-            {
-                continue;
-            }
         }
 
         // spool the rest
