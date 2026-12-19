@@ -33,7 +33,7 @@ jobs:
       with:
         lfs: true
     - name: Configure private NuGet source credentials
-      run: ./.github/ci/Configure-NuGetSource.sh
+      run: bash ./.github/ci/Configure-NuGetSource.sh
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - name: Solution clean
@@ -42,7 +42,7 @@ jobs:
     - name: NuGet restore
       run: dotnet restore
     - name: Check for vulnerable packages
-      run: ./.github/ci/Check-VulnerablePackages.sh
+      run: bash ./.github/ci/Check-VulnerablePackages.sh
     - name: Build
       run: dotnet build -c Release --no-restore
     - name: Test

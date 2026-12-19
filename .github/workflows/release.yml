@@ -27,7 +27,7 @@ jobs:
         lfs: true
         fetch-depth: 0
     - name: Assert tagged commit is on main
-      run: ./.github/ci/Assert-TagOnMain.sh
+      run: bash ./.github/ci/Assert-TagOnMain.sh
     - name: Generate Changelog
       run: echo "# Good things have arrived" > ${{ github.workspace }}-CHANGELOG.txt
     - name: Set VERSION variable from tag
@@ -35,7 +35,7 @@ jobs:
         [[ "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Invalid version tag"; exit 1; }
         echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
     - name: Configure private NuGet source credentials
-      run: ./.github/ci/Configure-NuGetSource.sh
+      run: bash ./.github/ci/Configure-NuGetSource.sh
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - name: Solution clean
@@ -44,7 +44,7 @@ jobs:
     - name: NuGet restore
       run: dotnet restore
     - name: Check for vulnerable packages
-      run: ./.github/ci/Check-VulnerablePackages.sh
+      run: bash ./.github/ci/Check-VulnerablePackages.sh
     - name: Build
       run: dotnet build -c Release --no-restore -p:Version=${VERSION}
     - name: Test
