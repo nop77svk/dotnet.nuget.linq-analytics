@@ -2,6 +2,7 @@ namespace NoP77svk.LinqAnalytics.Core.Tests;
 
 using System.Collections.Generic;
 using System.Linq;
+using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
 public class AnalyticalWindowTests
@@ -17,6 +18,21 @@ public class AnalyticalWindowTests
 
         // Assert
         Assert.Equal(2, actual.Row);
+        Assert.Same(window, actual.Window);
+    }
+
+    [Fact]
+    public void PartitionedConstructor_Exposes_RowKeyAndWindow()
+    {
+        // Arrange
+        int[] window = [1, 2, 3];
+
+        // Act
+        PartitionedAnalyticalWindow<int, string> actual = new(2, "first", window);
+
+        // Assert
+        Assert.Equal(2, actual.Row);
+        Assert.Equal("first", actual.Key);
         Assert.Same(window, actual.Window);
     }
 

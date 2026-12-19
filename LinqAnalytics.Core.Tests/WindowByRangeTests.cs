@@ -1,6 +1,7 @@
 namespace NoP77svk.LinqAnalytics.Core.Tests;
 
 using System.Collections.Generic;
+using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
 public class WindowByRangeTests

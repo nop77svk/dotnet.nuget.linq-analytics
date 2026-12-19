@@ -3,6 +3,7 @@ namespace NoP77svk.LinqAnalytics.Core.Tests;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
 public class WindowOrderByTests
@@ -36,7 +37,7 @@ public class WindowOrderByTests
     {
         // Arrange
         List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
-        GenericWindowFunctions.InWindowEvaluator<int> evaluator = WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing);
+        WindowEvaluators.InWindowEvaluator<int> evaluator = WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing);
 
         IEnumerable<(int Row, IEnumerable<int> Window)> expected = testRowset.WindowBy(evaluator).ToTuples();
 
@@ -52,7 +53,7 @@ public class WindowOrderByTests
     {
         // Arrange
         List<int> testRowset = [9, 3, 7, 1, 8, 2, 6, 4];
-        GenericWindowFunctions.InWindowEvaluator<int> evaluator = WindowEvaluators.RowsBetween<int>(null, NoOffset);
+        WindowEvaluators.InWindowEvaluator<int> evaluator = WindowEvaluators.RowsBetween<int>(null, NoOffset);
 
         IEnumerable<(int Row, IEnumerable<int> Window)> expected = testRowset.OrderBy(x => x).WindowBy(evaluator).ToTuples();
 
