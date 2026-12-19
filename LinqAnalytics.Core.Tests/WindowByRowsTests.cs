@@ -23,7 +23,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(null, 0));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(null, 0)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -47,7 +47,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(null, 2));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(null, 2)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -71,7 +71,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 0));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 0)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -95,7 +95,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 1));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-1, 1)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -119,7 +119,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-2, 2));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-2, 2)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -143,7 +143,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-2, -1));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-2, -1)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -167,7 +167,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-3, -2));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-3, -2)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -191,7 +191,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(1, 2));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(1, 2)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -215,7 +215,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(2, 3));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(2, 3)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -239,7 +239,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(0, null));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(0, null)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -263,7 +263,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-2, null));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(-2, null)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -287,7 +287,7 @@ public class WindowByRowsTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(1, -1));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(1, -1)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);

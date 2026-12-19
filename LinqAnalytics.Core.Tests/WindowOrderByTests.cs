@@ -25,7 +25,7 @@ public class WindowOrderByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -38,10 +38,10 @@ public class WindowOrderByTests
         List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
         GenericWindowFunctions.InWindowEvaluator<int> evaluator = WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing);
 
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> expected = testRowset.WindowBy(evaluator);
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected = testRowset.WindowBy(evaluator).ToTuples();
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, evaluator);
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, evaluator).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -54,10 +54,10 @@ public class WindowOrderByTests
         List<int> testRowset = [9, 3, 7, 1, 8, 2, 6, 4];
         GenericWindowFunctions.InWindowEvaluator<int> evaluator = WindowEvaluators.RowsBetween<int>(null, NoOffset);
 
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> expected = testRowset.OrderBy(x => x).WindowBy(evaluator);
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected = testRowset.OrderBy(x => x).WindowBy(evaluator).ToTuples();
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, evaluator);
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, evaluator).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -77,7 +77,7 @@ public class WindowOrderByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => -x, WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => -x, WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -109,7 +109,7 @@ public class WindowOrderByTests
             };
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, RangeEvaluator);
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, RangeEvaluator).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -128,7 +128,7 @@ public class WindowOrderByTests
         ];
 
         // Act
-        IEnumerable<(string InputRow, IEnumerable<string> Window)> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<string>(OnePreceding, OneFollowing));
+        IEnumerable<(string Row, IEnumerable<string> Window)> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<string>(OnePreceding, OneFollowing)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -150,7 +150,7 @@ public class WindowOrderByTests
         ];
 
         // Act
-        IEnumerable<(Reading InputRow, IEnumerable<Reading> Window)> actual = testRowset.WindowOrderBy(x => x.Order, WindowEvaluators.RowsBetween<Reading>(OnePreceding, NoOffset));
+        IEnumerable<(Reading Row, IEnumerable<Reading> Window)> actual = testRowset.WindowOrderBy(x => x.Order, WindowEvaluators.RowsBetween<Reading>(OnePreceding, NoOffset)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -167,7 +167,7 @@ public class WindowOrderByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -180,7 +180,7 @@ public class WindowOrderByTests
         List<int> testRowset = [];
 
         // Act
-        List<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset)).ToList();
+        List<AnalyticalWindow<int>> actual = testRowset.WindowOrderBy(x => x, WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset)).ToList();
 
         // Assert
         Assert.Empty(actual);

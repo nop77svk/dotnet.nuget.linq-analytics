@@ -46,7 +46,7 @@ public static class GenericWindowFunctions
     }
 
     // 2do! Add the row offsets processing!
-    public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowBy<TDataRow>(
+    public static IEnumerable<AnalyticalWindow<TDataRow>> WindowBy<TDataRow>(
         this IEnumerable<TDataRow> inputData,
         InWindowEvaluator<TDataRow> inWindowEvaluator
     )
@@ -64,7 +64,7 @@ public static class GenericWindowFunctions
         return WindowByIterator(inputData, inWindowEvaluator);
     }
 
-    public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowOrderBy<TDataRow, TOrderKey>(
+    public static IEnumerable<AnalyticalWindow<TDataRow>> WindowOrderBy<TDataRow, TOrderKey>(
         this IEnumerable<TDataRow> inputData,
         Func<TDataRow, TOrderKey> orderKeySelector,
         InWindowEvaluator<TDataRow> inWindowEvaluator
@@ -86,7 +86,7 @@ public static class GenericWindowFunctions
             .WindowBy(inWindowEvaluator);
     }
 
-    private static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowByIterator<TDataRow>(
+    private static IEnumerable<AnalyticalWindow<TDataRow>> WindowByIterator<TDataRow>(
         IEnumerable<TDataRow> inputData,
         InWindowEvaluator<TDataRow> inWindowEvaluator
     )
@@ -113,7 +113,7 @@ public static class GenericWindowFunctions
             while (inWindowEvaluator(currentRowNode.Value, queue.Count - 1 - currentRowIndex, inputRow) > 0)
             {
                 IEnumerable<TDataRow> window = EnumerateWindowElements(queue, inWindowEvaluator, currentRowNode.Value, currentRowIndex).ToArray();
-                yield return (InputRow: currentRowNode.Value, window);
+                yield return new AnalyticalWindow<TDataRow>(currentRowNode.Value, window);
 
                 currentRowNode = currentRowNode.Next;
                 currentRowIndex++;
@@ -132,7 +132,7 @@ public static class GenericWindowFunctions
             RemoveOutOfWindowElements(queue, inWindowEvaluator, currentRowNode, ref currentRowIndex);
 
             IEnumerable<TDataRow> window = EnumerateWindowElements(queue, inWindowEvaluator, currentRowNode.Value, currentRowIndex).ToArray();
-            yield return (InputRow: currentRowNode.Value, window);
+            yield return new AnalyticalWindow<TDataRow>(currentRowNode.Value, window);
 
             currentRowNode = currentRowNode.Next;
             currentRowIndex++;

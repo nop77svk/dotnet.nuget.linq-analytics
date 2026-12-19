@@ -18,7 +18,7 @@ public class WindowByTests
         List<int> testRowset = [];
 
         // Act
-        List<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing)).ToList();
+        List<AnalyticalWindow<int>> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing)).ToList();
 
         // Assert
         Assert.Empty(actual);
@@ -55,7 +55,7 @@ public class WindowByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, OneFollowing)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -72,7 +72,7 @@ public class WindowByTests
         ];
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, OnePreceding));
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, OnePreceding)).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -94,7 +94,7 @@ public class WindowByTests
         }
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = CountingRows().WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset));
+        IEnumerable<AnalyticalWindow<int>> actual = CountingRows().WindowBy(WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset));
         int enumeratedRowCountBeforeEnumeration = enumeratedRowCount;
         _ = actual.ToList();
 

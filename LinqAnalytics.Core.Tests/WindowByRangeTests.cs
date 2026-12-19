@@ -31,7 +31,7 @@ public class WindowByRangeTests
             };
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(BasicEvaluator);
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(BasicEvaluator).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -63,7 +63,7 @@ public class WindowByRangeTests
             };
 
         // Act
-        IEnumerable<(int InputRow, IEnumerable<int> Window)> actual = testRowset.WindowBy(BasicEvaluator);
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(BasicEvaluator).ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
