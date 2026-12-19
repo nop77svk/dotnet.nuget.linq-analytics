@@ -112,7 +112,7 @@ public static class GenericWindowFunctions
 
             while (inWindowEvaluator(currentRowNode.Value, queue.Count - 1 - currentRowIndex, inputRow) > 0)
             {
-                IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToList();
+                IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToArray();
                 yield return (InputRow: currentRowNode.Value, window);
 
                 currentRowNode = currentRowNode.Next;
@@ -131,7 +131,7 @@ public static class GenericWindowFunctions
         {
             RemoveOutOfWindowElements(inWindowEvaluator, queue, currentRowNode, ref currentRowIndex);
 
-            IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToList();
+            IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToArray();
             yield return (InputRow: currentRowNode.Value, window);
 
             currentRowNode = currentRowNode.Next;
