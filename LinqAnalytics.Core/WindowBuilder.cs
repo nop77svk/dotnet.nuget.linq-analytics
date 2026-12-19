@@ -2,6 +2,7 @@ namespace NoP77svk.LinqAnalytics;
 
 using System;
 using System.Collections.Generic;
+using NoP77svk.LinqAnalytics.Internal;
 
 public sealed class WindowBuilder<TDataRow>
 {

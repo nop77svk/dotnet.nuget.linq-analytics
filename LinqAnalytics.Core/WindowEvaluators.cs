@@ -1,5 +1,7 @@
 namespace NoP77svk.LinqAnalytics;
 
+using NoP77svk.LinqAnalytics.Internal;
+
 public static class WindowEvaluators
 {
     public static GenericWindowFunctions.InWindowEvaluator<TDataRow> RowsBetween<TDataRow>(int? preceding, int? following)

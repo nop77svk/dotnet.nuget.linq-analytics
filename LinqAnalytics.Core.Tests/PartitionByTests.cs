@@ -3,6 +3,7 @@ namespace NoP77svk.LinqAnalytics.Core.Tests;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
 public class PartitionByTests

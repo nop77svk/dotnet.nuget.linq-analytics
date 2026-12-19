@@ -1,7 +1,9 @@
-namespace NoP77svk.LinqAnalytics;
+namespace NoP77svk.LinqAnalytics.Internal;
 
 using System;
 using System.Collections.Generic;
+
+using NoP77svk.LinqAnalytics;
 
 public static class GenericWindowFunctions
 {
