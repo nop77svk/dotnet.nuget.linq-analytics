@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+        <TargetFrameworks>net11.0;net10.0;net8.0</TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+        <IsPackable>false</IsPackable>
+
+        <RootNamespace>NoP77svk.LinqAnalytics.Core.Tests</RootNamespace>
+		<AssemblyName>NoP77svk.LinqAnalytics.Core.Tests</AssemblyName>
+		<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+	</PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="xunit.v3" Version="4.0.3" />
+        <PackageReference Include="coverlet.MTP" Version="10.1.1" />
+        <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="*" />
+        <PackageReference Include="System.Text.Json" Version="10.0.*" Condition="'$(TargetFramework)' == 'net8.0'" />
+    </ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="..\IsExternalInit.cs" Link="IsExternalInit.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Update="$(ProjectDir)/*_Data/**/*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\LinqAnalytics.Core\LinqAnalytics.Core.csproj" />
+	</ItemGroup>
+
+</Project>

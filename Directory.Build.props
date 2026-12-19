@@ -1,10 +1,10 @@
-﻿<Project>
+<Project>
 	<PropertyGroup Label="Global Project Settings">
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<LangVersion>latest</LangVersion>
 
-		<Product>LinqAnalytics</Product>
+		<Product>LINQ analytics</Product>
 		<Authors>Peter Hraško</Authors>
 		<Company>Subsecond I/O, s.r.o., Slovakia</Company>
 		<Copyright>Practically copyleft</Copyright>
