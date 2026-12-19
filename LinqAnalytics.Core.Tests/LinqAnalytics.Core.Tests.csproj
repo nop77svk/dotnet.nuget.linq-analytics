@@ -14,6 +14,7 @@
     <ItemGroup>
         <PackageReference Include="xunit.v3" Version="4.0.3" />
         <PackageReference Include="coverlet.MTP" Version="10.1.1" />
+        <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="*" />
         <PackageReference Include="System.Text.Json" Version="10.0.*" Condition="'$(TargetFramework)' == 'net8.0'" />
     </ItemGroup>
 
