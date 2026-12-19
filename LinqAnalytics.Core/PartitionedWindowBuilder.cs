@@ -35,6 +35,8 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
         return new PartitionedWindowBuilder<TDataRow, TPartitionKey>(data, keySelector, evaluator);
     }
 
-    public IEnumerable<(TPartitionKey Key, AnalyticalWindow<TDataRow> Row)> Result()
-        => data.PartitionBy(keySelector, rows => rows.WindowBy(evaluator));
+    public IEnumerable<(TPartitionKey Key, TDataRow Row, IEnumerable<TDataRow> Window)> Result()
+        => data
+            .PartitionBy(keySelector, rows => rows.WindowBy(evaluator))
+            .Select(result => (result.Key, result.Row.Row, result.Row.Window));
 }

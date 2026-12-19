@@ -25,8 +25,7 @@ public class FluentWindowTests
         IEnumerable<(int Key, int Row, IEnumerable<int> Window)> actual = testRowset
             .Window()
                 .PartitionBy(row => row % 2)
-                .Result()
-                .Select(result => (result.Key, result.Row.Row, result.Row.Window));
+                .Result();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -74,8 +73,7 @@ public class FluentWindowTests
             .Window()
                 .PartitionBy(row => row % 2)
                 .RowsBetween(-1, 1)
-                .Result()
-                .Select(result => (result.Key, result.Row.Row, result.Row.Window));
+                .Result();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -135,8 +133,7 @@ public class FluentWindowTests
             .Window()
                 .PartitionBy(row => row % 2)
                 .RangeOf(EvaluateRange)
-                .Result()
-                .Select(result => (result.Key, result.Row.Row, result.Row.Window));
+                .Result();
 
         // Assert
         Assert.Equal(expected, actual);
