@@ -2,7 +2,7 @@
 
 ## C# formatting
 
-- For fluent API chains, indent every method called after `Window()` one level farther than `Window()`.
+- For fluent API chains, indent every method called after `Window()` one level farther than `Window()`. Call to `.Result()` unindents the following code.
 
 ## Unit tests
 
