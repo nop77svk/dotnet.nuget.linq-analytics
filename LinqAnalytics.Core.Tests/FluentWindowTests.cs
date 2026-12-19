@@ -137,7 +137,7 @@ public class FluentWindowTests
         IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
             .Window()
                 .Result()
-                .ToTuples();
+            .ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -187,7 +187,7 @@ public class FluentWindowTests
             .Window()
                 .WithRowsBetween(-1, 0)
                 .Result()
-                .ToTuples();
+            .ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
@@ -257,7 +257,7 @@ public class FluentWindowTests
             .Window()
                 .WithRangeOf(EvaluateRange)
                 .Result()
-                .ToTuples();
+            .ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
