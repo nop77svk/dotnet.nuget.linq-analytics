@@ -262,4 +262,85 @@ public class FluentWindowTests
         // Assert
         Assert.Equal(expected, actual);
     }
+
+    [Fact]
+    public void Window_With_NullInputData_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "data";
+        IEnumerable<int> testRowset = null!;
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window());
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_With_NullKeySelector_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "keySelector";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window().PartitionBy<int>(null!));
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "evaluator";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window().WithRangeOf(null!));
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_WithRowsBetween_PartitionBy_With_NullKeySelector_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "keySelector";
+        const int noPreceding = 0;
+        const int noFollowing = 0;
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().WithRowsBetween(noPreceding, noFollowing).PartitionBy<int>(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "evaluator";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().PartitionBy(row => row % 2).WithRangeOf(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
 }
