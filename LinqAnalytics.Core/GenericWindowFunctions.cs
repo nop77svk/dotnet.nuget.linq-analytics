@@ -112,7 +112,7 @@ public static class GenericWindowFunctions
 
             while (inWindowEvaluator(currentRowNode.Value, queue.Count - 1 - currentRowIndex, inputRow) > 0)
             {
-                IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToArray();
+                IEnumerable<TDataRow> window = EnumerateWindowElements(queue, inWindowEvaluator, currentRowNode.Value, currentRowIndex).ToArray();
                 yield return (InputRow: currentRowNode.Value, window);
 
                 currentRowNode = currentRowNode.Next;
@@ -122,16 +122,16 @@ public static class GenericWindowFunctions
                     break;
                 }
 
-                RemoveOutOfWindowElements(inWindowEvaluator, queue, currentRowNode, ref currentRowIndex);
+                RemoveOutOfWindowElements(queue, inWindowEvaluator, currentRowNode, ref currentRowIndex);
             }
         }
 
         // spool the rest
         while (currentRowNode is not null)
         {
-            RemoveOutOfWindowElements(inWindowEvaluator, queue, currentRowNode, ref currentRowIndex);
+            RemoveOutOfWindowElements(queue, inWindowEvaluator, currentRowNode, ref currentRowIndex);
 
-            IEnumerable<TDataRow> window = EnumerateWindowElements(inWindowEvaluator, queue, currentRowNode.Value, currentRowIndex).ToArray();
+            IEnumerable<TDataRow> window = EnumerateWindowElements(queue, inWindowEvaluator, currentRowNode.Value, currentRowIndex).ToArray();
             yield return (InputRow: currentRowNode.Value, window);
 
             currentRowNode = currentRowNode.Next;
@@ -139,10 +139,10 @@ public static class GenericWindowFunctions
         }
     }
 
-    private static IEnumerable<TDataRow> EnumerateWindowElements<TDataRow>(InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedList<TDataRow> queue, TDataRow currentRow, int currentRowIndex)
+    private static IEnumerable<TDataRow> EnumerateWindowElements<TDataRow>(LinkedList<TDataRow> queue, InWindowEvaluator<TDataRow> inWindowEvaluator, TDataRow currentRow, int currentRowIndex)
     {
         int candidateRowIndex = 0;
-        foreach (var candidateRow in queue)
+        foreach (TDataRow candidateRow in queue)
         {
             int rowEvaluated = inWindowEvaluator(currentRow, candidateRowIndex - currentRowIndex, candidateRow);
             if (rowEvaluated == 0)
@@ -158,23 +158,13 @@ public static class GenericWindowFunctions
         }
     }
 
-    private static int? GetFirstInWindowRowIndex<TDataRow>(InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedList<TDataRow> queue, LinkedListNode<TDataRow> currentRowNode, int currentRowIndex)
-        => queue
-        .Where(_ => currentRowNode is not null)
-        .Select((row, rowIndex) => (RowEvaluated: inWindowEvaluator(currentRowNode.Value, rowIndex - currentRowIndex, row), OriginalRowIndex: rowIndex))
-        .SkipWhile(x => x.RowEvaluated < 0)
-        .Select(x => currentRowNode is not null ? x.OriginalRowIndex : (int?)null)
-        .FirstOrDefault();
-
-    private static void RemoveOutOfWindowElements<TDataRow>(InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedList<TDataRow> queue, LinkedListNode<TDataRow> currentRowNode, ref int currentRowIndex)
+    private static void RemoveOutOfWindowElements<TDataRow>(LinkedList<TDataRow> queue, InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedListNode<TDataRow> currentRowNode, ref int currentRowIndex)
     {
-        int? firstInWindowRowIndex = GetFirstInWindowRowIndex(inWindowEvaluator, queue, currentRowNode, currentRowIndex);
-
-        while (Math.Min(firstInWindowRowIndex ?? currentRowIndex, currentRowIndex) > 0)
+        while (currentRowIndex > 0
+            && inWindowEvaluator(currentRowNode.Value, -currentRowIndex, queue.First.Value) < 0)
         {
             queue.RemoveFirst();
             currentRowIndex--;
-            firstInWindowRowIndex--;
         }
     }
 }
