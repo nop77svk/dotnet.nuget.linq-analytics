@@ -14,7 +14,9 @@ Allows you to do something wonderful.
 Calling `Window()` configures an analytical window ending at the current row by default:
 
 ```csharp
-IEnumerable<AnalyticalWindow<MyRow>> windows = rows.Window().Result();
+IEnumerable<AnalyticalWindow<MyRow>> windows = rows
+    .Window()
+        .Result();
 ```
 
 Windows can be partitioned and further configured with row offsets or a custom range evaluator:
@@ -22,14 +24,14 @@ Windows can be partitioned and further configured with row offsets or a custom r
 ```csharp
 var partitioned = rows
     .Window()
-    .PartitionBy(row => row.Category)
-    .RowsBetween(-2, 0)
-    .Result();
+        .PartitionBy(row => row.Category)
+        .RowsBetween(-2, 0)
+        .Result();
 
 var ranged = rows
     .Window()
-    .RangeOf(evaluateRange)
-    .Result();
+        .RangeOf(evaluateRange)
+        .Result();
 ```
 
 ## Supported platforms
