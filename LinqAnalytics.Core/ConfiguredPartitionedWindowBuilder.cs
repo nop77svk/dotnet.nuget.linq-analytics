@@ -8,12 +8,12 @@ public sealed class ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey>
 {
     private readonly IEnumerable<TDataRow> _data;
     private readonly Func<TDataRow, TPartitionKey> _keySelector;
-    private readonly GenericWindowFunctions.InWindowEvaluator<TDataRow> _evaluator;
+    private readonly WindowEvaluators.InWindowEvaluator<TDataRow> _evaluator;
 
     internal ConfiguredPartitionedWindowBuilder(
         IEnumerable<TDataRow> data,
         Func<TDataRow, TPartitionKey> keySelector,
-        GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
         _data = data;

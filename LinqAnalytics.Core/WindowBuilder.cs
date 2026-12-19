@@ -7,7 +7,7 @@ using NoP77svk.LinqAnalytics.Internal;
 public sealed class WindowBuilder<TDataRow>
 {
     private readonly IEnumerable<TDataRow> data;
-    private readonly GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator;
+    private readonly WindowEvaluators.InWindowEvaluator<TDataRow> evaluator;
 
     internal WindowBuilder(IEnumerable<TDataRow> data)
         : this(data, WindowEvaluators.RowsBetween<TDataRow>(null, 0))
@@ -16,7 +16,7 @@ public sealed class WindowBuilder<TDataRow>
 
     private WindowBuilder(
         IEnumerable<TDataRow> data,
-        GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
         this.data = data;
@@ -39,7 +39,7 @@ public sealed class WindowBuilder<TDataRow>
         => new(data, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
     public ConfiguredWindowBuilder<TDataRow> WithRangeOf(
-        GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
         if (evaluator is null)

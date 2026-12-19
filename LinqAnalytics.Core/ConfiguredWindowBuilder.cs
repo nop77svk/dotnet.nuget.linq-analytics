@@ -7,11 +7,11 @@ using NoP77svk.LinqAnalytics.Internal;
 public sealed class ConfiguredWindowBuilder<TDataRow>
 {
     private readonly IEnumerable<TDataRow> data;
-    private readonly GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator;
+    private readonly WindowEvaluators.InWindowEvaluator<TDataRow> evaluator;
 
     internal ConfiguredWindowBuilder(
         IEnumerable<TDataRow> data,
-        GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
         this.data = data;

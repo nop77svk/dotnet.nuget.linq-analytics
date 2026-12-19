@@ -7,17 +7,6 @@ using NoP77svk.LinqAnalytics;
 
 public static class GenericWindowFunctions
 {
-    /// <summary>
-    /// Detect if <typeparamref name="TDataRow"/> <paramref name="windowCandidateRow"/> with offset <paramref name="windowCandidateRowOffset"/> from <typeparamref name="TDataRow"/> <paramref name="currentRow"/> falls inside its window.
-    /// </summary>
-    /// <returns><list type="bullet">
-    ///     <item>0 = yes, is inside the window / row will be returned in the current row's analytical</item>
-    ///     <item>&lt; 0 = is already before the window / fell out of the analytical window</item>
-    ///     <item>&gt; 0 = is still beyond the window / did not yet fall into the analytical window; keeps waiting until it does</item>
-    /// </list></returns>
-    /// <typeparam name="TDataRow">Input dataset row type.</typeparam>
-    public delegate int InWindowEvaluator<in TDataRow>(TDataRow currentRow, int windowCandidateRowOffset, TDataRow windowCandidateRow);
-
     // 2do! Rework to return IGrouping<TPartitionKey, TAnalysedRow>.
     public static IEnumerable<(TPartitionKey Key, TAnalysedRow Row)> PartitionBy<TDataRow, TAnalysedRow, TPartitionKey>(
         this IEnumerable<TDataRow> data,
@@ -51,7 +40,7 @@ public static class GenericWindowFunctions
     // 2do! Add the row offsets processing!
     public static IEnumerable<AnalyticalWindow<TDataRow>> WindowBy<TDataRow>(
         this IEnumerable<TDataRow> inputData,
-        InWindowEvaluator<TDataRow> inWindowEvaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> inWindowEvaluator
     )
     {
         if (inputData is null)
@@ -70,7 +59,7 @@ public static class GenericWindowFunctions
     public static IEnumerable<AnalyticalWindow<TDataRow>> WindowOrderBy<TDataRow, TOrderKey>(
         this IEnumerable<TDataRow> inputData,
         Func<TDataRow, TOrderKey> orderKeySelector,
-        InWindowEvaluator<TDataRow> inWindowEvaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> inWindowEvaluator
     )
         where TOrderKey : IComparable
     {
@@ -91,7 +80,7 @@ public static class GenericWindowFunctions
 
     private static IEnumerable<AnalyticalWindow<TDataRow>> WindowByIterator<TDataRow>(
         IEnumerable<TDataRow> inputData,
-        InWindowEvaluator<TDataRow> inWindowEvaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> inWindowEvaluator
     )
     {
         LinkedList<TDataRow> queue = new LinkedList<TDataRow>();
@@ -142,7 +131,7 @@ public static class GenericWindowFunctions
         }
     }
 
-    private static IEnumerable<TDataRow> EnumerateWindowElements<TDataRow>(LinkedList<TDataRow> queue, InWindowEvaluator<TDataRow> inWindowEvaluator, TDataRow currentRow, int currentRowIndex)
+    private static IEnumerable<TDataRow> EnumerateWindowElements<TDataRow>(LinkedList<TDataRow> queue, WindowEvaluators.InWindowEvaluator<TDataRow> inWindowEvaluator, TDataRow currentRow, int currentRowIndex)
     {
         int candidateRowIndex = 0;
         foreach (TDataRow candidateRow in queue)
@@ -161,7 +150,7 @@ public static class GenericWindowFunctions
         }
     }
 
-    private static void RemoveOutOfWindowElements<TDataRow>(LinkedList<TDataRow> queue, InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedListNode<TDataRow> currentRowNode, ref int currentRowIndex)
+    private static void RemoveOutOfWindowElements<TDataRow>(LinkedList<TDataRow> queue, WindowEvaluators.InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedListNode<TDataRow> currentRowNode, ref int currentRowIndex)
     {
         while (currentRowIndex > 0
             && inWindowEvaluator(currentRowNode.Value, -currentRowIndex, queue.First.Value) < 0)

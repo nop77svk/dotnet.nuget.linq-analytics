@@ -8,12 +8,12 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
 {
     private readonly IEnumerable<TDataRow> _data;
     private readonly Func<TDataRow, TPartitionKey> _keySelector;
-    private readonly GenericWindowFunctions.InWindowEvaluator<TDataRow> _evaluator;
+    private readonly WindowEvaluators.InWindowEvaluator<TDataRow> _evaluator;
 
     internal PartitionedWindowBuilder(
         IEnumerable<TDataRow> data,
         Func<TDataRow, TPartitionKey> keySelector,
-        GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
         _data = data;
@@ -28,7 +28,7 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
         => new(_data, _keySelector, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
     public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey> WithRangeOf(
-        GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
+        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
         if (evaluator is null)
