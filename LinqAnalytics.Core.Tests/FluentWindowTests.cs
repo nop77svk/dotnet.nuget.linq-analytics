@@ -77,23 +77,23 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 2, 3, 4];
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> expected =
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
         [
-            (1, 1, new[] { 1, 3 }),
-            (1, 3, new[] { 1, 3 }),
-            (0, 2, new[] { 2, 4 }),
-            (0, 4, new[] { 2, 4 })
+            new(1, 1, new[] { 1, 3 }),
+            new(3, 1, new[] { 1, 3 }),
+            new(2, 0, new[] { 2, 4 }),
+            new(4, 0, new[] { 2, 4 })
         ];
 
         // Act
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> actual = testRowset
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
             .Window()
                 .WithRowsBetween(-1, 1)
                 .PartitionBy(row => row % 2)
                 .Result();
 
         // Assert
-        Assert.Equal(expected, actual);
+        Assert.Equivalent(expected, actual);
     }
 
     [Fact]
@@ -101,24 +101,24 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 2, 3, 4, 5, 6];
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> expected =
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
         [
-            (1, 1, new[] { 1 }),
-            (1, 3, new[] { 1, 3 }),
-            (1, 5, new[] { 1, 3, 5 }),
-            (0, 2, new[] { 2 }),
-            (0, 4, new[] { 2, 4 }),
-            (0, 6, new[] { 2, 4, 6 })
+            new(1, 1, new[] { 1 }),
+            new(3, 1, new[] { 1, 3 }),
+            new(5, 1, new[] { 1, 3, 5 }),
+            new(2, 0, new[] { 2 }),
+            new(4, 0, new[] { 2, 4 }),
+            new(6, 0, new[] { 2, 4, 6 })
         ];
 
         // Act
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> actual = testRowset
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
             .Window()
                 .PartitionBy(row => row % 2)
                 .Result();
 
         // Assert
-        Assert.Equal(expected, actual);
+        Assert.Equivalent(expected, actual);
     }
 
     [Fact]
@@ -148,25 +148,25 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 2, 3, 4, 5, 6];
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> expected =
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
         [
-            (1, 1, new[] { 1, 3 }),
-            (1, 3, new[] { 1, 3, 5 }),
-            (1, 5, new[] { 3, 5 }),
-            (0, 2, new[] { 2, 4 }),
-            (0, 4, new[] { 2, 4, 6 }),
-            (0, 6, new[] { 4, 6 })
+            new(1, 1, new[] { 1, 3 }),
+            new(3, 1, new[] { 1, 3, 5 }),
+            new(5, 1, new[] { 3, 5 }),
+            new(2, 0, new[] { 2, 4 }),
+            new(4, 0, new[] { 2, 4, 6 }),
+            new(6, 0, new[] { 4, 6 })
         ];
 
         // Act
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> actual = testRowset
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
             .Window()
                 .PartitionBy(row => row % 2)
                 .WithRowsBetween(-1, 1)
                 .Result();
 
         // Assert
-        Assert.Equal(expected, actual);
+        Assert.Equivalent(expected, actual);
     }
 
     [Fact]
@@ -198,14 +198,14 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 3, 2, 4, 6, 8];
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> expected =
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
         [
-            (1, 1, new[] { 1, 3 }),
-            (1, 3, new[] { 1, 3 }),
-            (0, 2, new[] { 2, 4 }),
-            (0, 4, new[] { 2, 4, 6 }),
-            (0, 6, new[] { 4, 6, 8 }),
-            (0, 8, new[] { 6, 8 })
+            new(1, 1, new[] { 1, 3 }),
+            new(3, 1, new[] { 1, 3 }),
+            new(2, 0, new[] { 2, 4 }),
+            new(4, 0, new[] { 2, 4, 6 }),
+            new(6, 0, new[] { 4, 6, 8 }),
+            new(8, 0, new[] { 6, 8 })
         ];
 
         static int EvaluateRange(int currentRow, int candidateOffset, int candidateRow)
@@ -219,14 +219,14 @@ public class FluentWindowTests
         }
 
         // Act
-        IEnumerable<(int Key, int Row, IEnumerable<int> Window)> actual = testRowset
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
             .Window()
                 .PartitionBy(row => row % 2)
                 .WithRangeOf(EvaluateRange)
                 .Result();
 
         // Assert
-        Assert.Equal(expected, actual);
+        Assert.Equivalent(expected, actual);
     }
 
     [Fact]
