@@ -34,17 +34,19 @@ public sealed class WindowBuilder<TDataRow>
         return new PartitionedWindowBuilder<TDataRow, TPartitionKey>(data, keySelector, evaluator);
     }
 
-    public WindowBuilder<TDataRow> RowsBetween(int? preceding, int? following)
+    public ConfiguredWindowBuilder<TDataRow> WithRowsBetween(int? preceding, int? following)
         => new(data, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
-    public WindowBuilder<TDataRow> RangeOf(GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator)
+    public ConfiguredWindowBuilder<TDataRow> WithRangeOf(
+        GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
+    )
     {
         if (evaluator is null)
         {
             throw new ArgumentNullException(nameof(evaluator));
         }
 
-        return new WindowBuilder<TDataRow>(data, evaluator);
+        return new ConfiguredWindowBuilder<TDataRow>(data, evaluator);
     }
 
     public IEnumerable<AnalyticalWindow<TDataRow>> Result()

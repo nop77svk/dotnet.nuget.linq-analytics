@@ -25,12 +25,12 @@ Windows can be partitioned and further configured with row offsets or a custom r
 var partitioned = rows
     .Window()
         .PartitionBy(row => row.Category)
-        .RowsBetween(-2, 0)
+        .WithRowsBetween(-2, 0)
         .Result();
 
 var ranged = rows
     .Window()
-        .RangeOf(evaluateRange)
+        .WithRangeOf(evaluateRange)
         .Result();
 ```
 

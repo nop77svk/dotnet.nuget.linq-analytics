@@ -20,10 +20,13 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
         this.evaluator = evaluator;
     }
 
-    public PartitionedWindowBuilder<TDataRow, TPartitionKey> RowsBetween(int? preceding, int? following)
+    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey> WithRowsBetween(
+        int? preceding,
+        int? following
+    )
         => new(data, keySelector, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
-    public PartitionedWindowBuilder<TDataRow, TPartitionKey> RangeOf(
+    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey> WithRangeOf(
         GenericWindowFunctions.InWindowEvaluator<TDataRow> evaluator
     )
     {
@@ -32,7 +35,11 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
             throw new ArgumentNullException(nameof(evaluator));
         }
 
-        return new PartitionedWindowBuilder<TDataRow, TPartitionKey>(data, keySelector, evaluator);
+        return new ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey>(
+            data,
+            keySelector,
+            evaluator
+        );
     }
 
     public IEnumerable<(TPartitionKey Key, TDataRow Row, IEnumerable<TDataRow> Window)> Result()
