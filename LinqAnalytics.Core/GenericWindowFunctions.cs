@@ -13,6 +13,7 @@ public static class GenericWindowFunctions
     ///     <item>&lt; 0 = is already before the window / fell out of the analytical window</item>
     ///     <item>&gt; 0 = is still beyond the window / did not yet fall into the analytical window; keeps waiting until it does</item>
     /// </list></returns>
+    /// <typeparam name="TDataRow">Input dataset row type.</typeparam>
     public delegate int InWindowEvaluator<in TDataRow>(TDataRow currentRow, int windowCandidateRowOffset, TDataRow windowCandidateRow);
 
     // 2do! Rework to return IGrouping<TPartitionKey, TAnalysedRow>.
