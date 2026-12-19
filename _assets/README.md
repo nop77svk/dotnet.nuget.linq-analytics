@@ -9,6 +9,29 @@ Allows you to do something wonderful.
 - Comprehensive unit tests to ensure reliability and documentation of examples.
 - Available on NuGet for easy integration into your projects.
 
+## Fluent window API
+
+Calling `Window()` configures an analytical window ending at the current row by default:
+
+```csharp
+IEnumerable<AnalyticalWindow<MyRow>> windows = rows.Window().Result();
+```
+
+Windows can be partitioned and further configured with row offsets or a custom range evaluator:
+
+```csharp
+var partitioned = rows
+    .Window()
+    .PartitionBy(row => row.Category)
+    .RowsBetween(-2, 0)
+    .Result();
+
+var ranged = rows
+    .Window()
+    .RangeOf(evaluateRange)
+    .Result();
+```
+
 ## Supported platforms
 
 - .NET Standard 2.1
