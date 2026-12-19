@@ -208,5 +208,16 @@ public class WindowOrderByTests
         Assert.Throws<ArgumentNullException>(() => testRowset.WindowOrderBy<int, int>(null!, WindowEvaluators.RowsBetween<int>(OnePreceding, NoOffset)));
     }
 
+    [Fact]
+    public void WindowOrderBy_With_NullEvaluator_Throws_ArgumentNullException()
+    {
+        // Arrange
+        List<int> testRowset = [1, 2, 3];
+
+        // Act
+        // Assert
+        Assert.Throws<ArgumentNullException>(() => testRowset.WindowOrderBy(x => x, null!));
+    }
+
     private sealed record Reading(string Name, int Order);
 }

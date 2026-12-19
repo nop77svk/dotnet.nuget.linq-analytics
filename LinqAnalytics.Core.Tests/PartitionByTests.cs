@@ -288,4 +288,15 @@ public class PartitionByTests
         // Assert
         Assert.Throws<ArgumentNullException>(() => testRowset.PartitionBy<int, int, int>(null!, rows => rows));
     }
+
+    [Fact]
+    public void PartitionBy_With_NullProcessor_Throws_ArgumentNullException()
+    {
+        // Arrange
+        List<int> testRowset = [1, 2, 3];
+
+        // Act
+        // Assert
+        Assert.Throws<ArgumentNullException>(() => testRowset.PartitionBy<int, int, int>(x => x, null!));
+    }
 }

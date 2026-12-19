@@ -21,16 +21,73 @@ public static class GenericWindowFunctions
         Func<TDataRow, TPartitionKey> keySelector,
         Func<IEnumerable<TDataRow>, IEnumerable<TAnalysedRow>> dataRowProcessor
     )
-        => data
-        .GroupBy(keySelector)
-        .SelectMany(
-            collectionSelector: group => dataRowProcessor(group),
-            resultSelector: (group, coll) => (group.Key, Row: coll)
-        );
+    {
+        if (data is null)
+        {
+            throw new ArgumentNullException(nameof(data));
+        }
+
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        if (dataRowProcessor is null)
+        {
+            throw new ArgumentNullException(nameof(dataRowProcessor));
+        }
+
+        return data
+            .GroupBy(keySelector)
+            .SelectMany(
+                collectionSelector: group => dataRowProcessor(group),
+                resultSelector: (group, coll) => (group.Key, Row: coll)
+            );
+    }
 
     // 2do! Add the row offsets processing!
     public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowBy<TDataRow>(
         this IEnumerable<TDataRow> inputData,
+        InWindowEvaluator<TDataRow> inWindowEvaluator
+    )
+    {
+        if (inputData is null)
+        {
+            throw new ArgumentNullException(nameof(inputData));
+        }
+
+        if (inWindowEvaluator is null)
+        {
+            throw new ArgumentNullException(nameof(inWindowEvaluator));
+        }
+
+        return WindowByIterator(inputData, inWindowEvaluator);
+    }
+
+    public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowOrderBy<TDataRow, TOrderKey>(
+        this IEnumerable<TDataRow> inputData,
+        Func<TDataRow, TOrderKey> orderKeySelector,
+        InWindowEvaluator<TDataRow> inWindowEvaluator
+    )
+        where TOrderKey : IComparable
+    {
+        if (inputData is null)
+        {
+            throw new ArgumentNullException(nameof(inputData));
+        }
+
+        if (orderKeySelector is null)
+        {
+            throw new ArgumentNullException(nameof(orderKeySelector));
+        }
+
+        return inputData
+            .OrderBy(orderKeySelector)
+            .WindowBy(inWindowEvaluator);
+    }
+
+    private static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowByIterator<TDataRow>(
+        IEnumerable<TDataRow> inputData,
         InWindowEvaluator<TDataRow> inWindowEvaluator
     )
     {
@@ -81,16 +138,6 @@ public static class GenericWindowFunctions
             currentRowIndex++;
         }
     }
-
-    public static IEnumerable<(TDataRow InputRow, IEnumerable<TDataRow> Window)> WindowOrderBy<TDataRow, TOrderKey>(
-        this IEnumerable<TDataRow> inputData,
-        Func<TDataRow, TOrderKey> orderKeySelector,
-        InWindowEvaluator<TDataRow> inWindowEvaluator
-    )
-        where TOrderKey : IComparable
-        => inputData
-        .OrderBy(orderKeySelector)
-        .WindowBy(inWindowEvaluator);
 
     private static IEnumerable<TDataRow> EnumerateWindowElements<TDataRow>(InWindowEvaluator<TDataRow> inWindowEvaluator, LinkedList<TDataRow> queue, TDataRow currentRow, int currentRowIndex)
     {
