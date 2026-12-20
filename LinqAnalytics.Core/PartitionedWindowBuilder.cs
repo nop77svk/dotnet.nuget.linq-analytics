@@ -19,7 +19,9 @@ public class PartitionedWindowBuilder<TDataRow, TPartitionKey>
     }
 
     public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> OrderBy<TOrderKey>(Func<TDataRow, TOrderKey> orderKeySelector)
-        => new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, orderKeySelector, Ordering.Ascending);
+        => orderKeySelector is not null
+            ? new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, orderKeySelector, Ordering.Ascending)
+            : throw new ArgumentNullException(nameof(orderKeySelector));
 
     public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> OrderByDescending<TOrderKey>(Func<TDataRow, TOrderKey> orderKeySelector)
         => orderKeySelector is not null

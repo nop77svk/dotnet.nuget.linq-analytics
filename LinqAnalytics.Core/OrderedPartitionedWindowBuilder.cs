@@ -20,7 +20,9 @@ public class OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>
     }
 
     public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> WithWindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
-        => new WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, _orderKeySelector, _ordering, windowCandidateEvaluator);
+        => windowCandidateEvaluator is not null
+            ? new WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, _orderKeySelector, _ordering, windowCandidateEvaluator)
+            : throw new ArgumentNullException(nameof(windowCandidateEvaluator));
 
     public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> WithRowsBetween(int? preceding, int? following)
         => this.WithWindowVia(WindowEvaluators.RowsBetween<TDataRow>(preceding, following));

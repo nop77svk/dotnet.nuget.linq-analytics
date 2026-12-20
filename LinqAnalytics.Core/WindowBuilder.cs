@@ -28,7 +28,7 @@ public class WindowBuilder<TDataRow>
     public OrderedPartitionedWindowBuilder<TDataRow, int, TOrderKey> OrderByDescending<TOrderKey>(Func<TDataRow, TOrderKey> orderKeySelector)
         => orderKeySelector is not null
             ? new PartitionedWindowBuilder<TDataRow, int>(_input, partitionKeySelector: null)
-                .OrderBy(orderKeySelector)
+                .OrderByDescending(orderKeySelector)
             : throw new ArgumentNullException(nameof(orderKeySelector));
 
     public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WithWindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
