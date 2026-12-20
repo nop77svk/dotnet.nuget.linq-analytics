@@ -31,14 +31,14 @@ public class WindowBuilder<TDataRow>
                 .OrderBy(orderKeySelector)
             : throw new ArgumentNullException(nameof(orderKeySelector));
 
-    public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
+    public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WithWindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
         => windowCandidateEvaluator is not null
             ? new OrderedPartitionedWindowBuilder<TDataRow, int, int>(_input, partitionKeySelector: null, orderKeySelector: null, ordering: Ordering.Ascending)
-                .WindowVia(windowCandidateEvaluator)
+                .WithWindowVia(windowCandidateEvaluator)
             : throw new ArgumentNullException(nameof(windowCandidateEvaluator));
 
     public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WithRowsBetween(int? preceding, int? following)
-        => this.WindowVia(WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
+        => this.WithWindowVia(WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
     public IEnumerable<AnalyticalWindow<TDataRow>> Result()
         => new WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int>(_input, partitionKeySelector: null, orderKeySelector: null, ordering: Ordering.Ascending, windowCandidateEvaluator: null)

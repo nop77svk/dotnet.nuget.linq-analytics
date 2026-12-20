@@ -19,11 +19,11 @@ public class OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>
         _ordering = ordering;
     }
 
-    public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> WindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
+    public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> WithWindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
         => new WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, _orderKeySelector, _ordering, windowCandidateEvaluator);
 
     public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> WithRowsBetween(int? preceding, int? following)
-        => this.WindowVia(WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
+        => this.WithWindowVia(WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
     public IEnumerable<AnalyticalWindow<TDataRow>> Result()
         => new WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, _orderKeySelector, _ordering, windowCandidateEvaluator: null)
