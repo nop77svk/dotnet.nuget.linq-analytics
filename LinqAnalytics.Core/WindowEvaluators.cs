@@ -16,8 +16,11 @@ public static class WindowEvaluators
     public static InWindowEvaluator<TDataRow> RowsBetween<TDataRow>(int? preceding, int? following)
         => (_, offset, _)
         => preceding is not null && offset < preceding
-            ? -1
+            ? WindowCandidate.OutOfWindow
             : following is not null && offset > following
-                ? 1
-                : 0;
+                ? WindowCandidate.NotYetInWindow
+                : WindowCandidate.InWindow;
+
+    public static InWindowEvaluator<TDataRow> Default<TDataRow>()
+        => RowsBetween<TDataRow>(preceding: WindowRows.Unbounded, following: WindowRows.Current);
 }

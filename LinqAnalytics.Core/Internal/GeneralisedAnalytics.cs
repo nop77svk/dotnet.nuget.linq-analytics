@@ -5,13 +5,13 @@ using System.Collections.Generic;
 
 using NoP77svk.LinqAnalytics;
 
-public static class GenericWindowFunctions
+internal static class GeneralisedAnalytics
 {
     // 2do! Rework to return IGrouping<TPartitionKey, TAnalysedRow>.
     public static IEnumerable<(TPartitionKey Key, TAnalysedRow Row)> PartitionBy<TDataRow, TAnalysedRow, TPartitionKey>(
         this IEnumerable<TDataRow> data,
         Func<TDataRow, TPartitionKey> keySelector,
-        Func<IEnumerable<TDataRow>, IEnumerable<TAnalysedRow>> dataRowProcessor
+        Func<IEnumerable<TDataRow>, IEnumerable<TAnalysedRow>> partitionProcessor
     )
     {
         if (data is null)
@@ -24,15 +24,15 @@ public static class GenericWindowFunctions
             throw new ArgumentNullException(nameof(keySelector));
         }
 
-        if (dataRowProcessor is null)
+        if (partitionProcessor is null)
         {
-            throw new ArgumentNullException(nameof(dataRowProcessor));
+            throw new ArgumentNullException(nameof(partitionProcessor));
         }
 
         return data
             .GroupBy(keySelector)
             .SelectMany(
-                collectionSelector: group => dataRowProcessor(group),
+                collectionSelector: group => partitionProcessor(group),
                 resultSelector: (group, coll) => (group.Key, Row: coll)
             );
     }

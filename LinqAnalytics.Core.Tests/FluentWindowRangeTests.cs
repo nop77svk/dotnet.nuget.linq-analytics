@@ -1,13 +1,15 @@
 namespace NoP77svk.LinqAnalytics.Core.Tests;
 
 using System.Collections.Generic;
-using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
-public class WindowByRangeTests
+public class FluentWindowRangeTests
 {
+    private const int OneRange = 1;
+    private const int TwoRange = 2;
+
     [Fact]
-    public void WindowBy_With_RangeBetween_OnePreceding_And_OneFollowing()
+    public void Window_WithWindowVia_RangeBetween_OnePreceding_And_OneFollowing()
     {
         // Arrange
         List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
@@ -23,23 +25,27 @@ public class WindowByRangeTests
             (9, [8, 9])
         ];
 
-        static int BasicEvaluator(int currentRow, int windowCandidateRowOffset, int windowCandidateRow)
+        static int RangeEvaluator(int currentRow, int windowCandidateRowOffset, int windowCandidateRow)
             => (windowCandidateRow - currentRow) switch
             {
-                < -1 => -1,
-                > 1 => 1,
-                _ => 0
+                < -OneRange => WindowCandidate.OutOfWindow,
+                > OneRange => WindowCandidate.NotYetInWindow,
+                _ => WindowCandidate.InWindow
             };
 
         // Act
-        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(BasicEvaluator).ToTuples();
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .Over()
+                .WithWindowVia(RangeEvaluator)
+                .Result()
+            .ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);
     }
 
     [Fact]
-    public void WindowBy_With_RangeBetween_TwoPreceding_And_TwoFollowing()
+    public void Window_WithWindowVia_RangeBetween_TwoPreceding_And_TwoFollowing()
     {
         // Arrange
         List<int> testRowset = [1, 2, 3, 4, 6, 7, 8, 9];
@@ -55,16 +61,20 @@ public class WindowByRangeTests
             (9, [7, 8, 9])
         ];
 
-        static int BasicEvaluator(int currentRow, int windowCandidateRowOffset, int windowCandidateRow)
+        static int RangeEvaluator(int currentRow, int windowCandidateRowOffset, int windowCandidateRow)
             => (windowCandidateRow - currentRow) switch
             {
-                < -2 => -1,
-                > 2 => 1,
-                _ => 0
+                < -TwoRange => WindowCandidate.OutOfWindow,
+                > TwoRange => WindowCandidate.NotYetInWindow,
+                _ => WindowCandidate.InWindow
             };
 
         // Act
-        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset.WindowBy(BasicEvaluator).ToTuples();
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .Over()
+                .WithWindowVia(RangeEvaluator)
+                .Result()
+            .ToTuples();
 
         // Assert
         Assert.Equal(expected, actual);

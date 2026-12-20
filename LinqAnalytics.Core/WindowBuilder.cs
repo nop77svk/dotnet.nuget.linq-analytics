@@ -1,55 +1,46 @@
 namespace NoP77svk.LinqAnalytics;
 
-using System;
-using System.Collections.Generic;
-using NoP77svk.LinqAnalytics.Internal;
-
-public sealed class WindowBuilder<TDataRow>
+public class WindowBuilder<TDataRow>
 {
-    private readonly IEnumerable<TDataRow> data;
-    private readonly WindowEvaluators.InWindowEvaluator<TDataRow> evaluator;
+    private readonly IEnumerable<TDataRow> _input;
 
-    internal WindowBuilder(IEnumerable<TDataRow> data)
-        : this(data, WindowEvaluators.RowsBetween<TDataRow>(null, 0))
+    internal WindowBuilder(IEnumerable<TDataRow> input)
     {
-    }
-
-    private WindowBuilder(
-        IEnumerable<TDataRow> data,
-        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
-    )
-    {
-        this.data = data;
-        this.evaluator = evaluator;
-    }
-
-    public PartitionedWindowBuilder<TDataRow, TPartitionKey> PartitionBy<TPartitionKey>(
-        Func<TDataRow, TPartitionKey> keySelector
-    )
-    {
-        if (keySelector is null)
+        if (input is null)
         {
-            throw new ArgumentNullException(nameof(keySelector));
+            throw new ArgumentNullException(nameof(input));
         }
 
-        return new PartitionedWindowBuilder<TDataRow, TPartitionKey>(data, keySelector, evaluator);
+        _input = input;
     }
 
-    public ConfiguredWindowBuilder<TDataRow> WithRowsBetween(int? preceding, int? following)
-        => new(data, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
+    public PartitionedWindowBuilder<TDataRow, TPartitionKey> PartitionBy<TPartitionKey>(Func<TDataRow, TPartitionKey> partitionKeySelector)
+        => partitionKeySelector is not null
+            ? new PartitionedWindowBuilder<TDataRow, TPartitionKey>(_input, partitionKeySelector)
+            : throw new ArgumentNullException(nameof(partitionKeySelector));
 
-    public ConfiguredWindowBuilder<TDataRow> WithRangeOf(
-        WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
-    )
-    {
-        if (evaluator is null)
-        {
-            throw new ArgumentNullException(nameof(evaluator));
-        }
+    public OrderedPartitionedWindowBuilder<TDataRow, int, TOrderKey> OrderBy<TOrderKey>(Func<TDataRow, TOrderKey> orderKeySelector)
+        => orderKeySelector is not null
+            ? new PartitionedWindowBuilder<TDataRow, int>(_input, partitionKeySelector: null)
+                .OrderBy(orderKeySelector)
+            : throw new ArgumentNullException(nameof(orderKeySelector));
 
-        return new ConfiguredWindowBuilder<TDataRow>(data, evaluator);
-    }
+    public OrderedPartitionedWindowBuilder<TDataRow, int, TOrderKey> OrderByDescending<TOrderKey>(Func<TDataRow, TOrderKey> orderKeySelector)
+        => orderKeySelector is not null
+            ? new PartitionedWindowBuilder<TDataRow, int>(_input, partitionKeySelector: null)
+                .OrderByDescending(orderKeySelector)
+            : throw new ArgumentNullException(nameof(orderKeySelector));
+
+    public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WithWindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
+        => windowCandidateEvaluator is not null
+            ? new OrderedPartitionedWindowBuilder<TDataRow, int, int>(_input, partitionKeySelector: null, orderKeySelector: null, ordering: Ordering.Ascending)
+                .WithWindowVia(windowCandidateEvaluator)
+            : throw new ArgumentNullException(nameof(windowCandidateEvaluator));
+
+    public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WithRowsBetween(int? preceding, int? following)
+        => this.WithWindowVia(WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
     public IEnumerable<AnalyticalWindow<TDataRow>> Result()
-        => data.WindowBy(evaluator);
+        => new WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int>(_input, partitionKeySelector: null, orderKeySelector: null, ordering: Ordering.Ascending, windowCandidateEvaluator: null)
+        .Result();
 }
