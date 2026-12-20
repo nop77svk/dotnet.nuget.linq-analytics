@@ -15,7 +15,7 @@ For `IEnumerable<T>` only atm. Support for `IQueryable<T>` planned in the future
 Calling `Over()` on any `IEnumerable<T>` starts an analytical window configuration. By default the window spans from the first row up to the current row:
 
 ```csharp
-using NoP77svk.LinqAnalytics;
+using NoP77svk.Linq.Analytics;
 
 IEnumerable<AnalyticalWindow<MyRow>> windows = rows
     .Over()
@@ -102,7 +102,7 @@ var ranged = values
         .Result();
 ```
 
-This is the equivalent of `<analytical function> over (partition by null order by null range between 1 preceding and 1 following)`.
+This is the equivalent of `<analytical function> over (partition by null order by <some integer value> range between 1 preceding and 1 following)`.
 
 A window is configured either by `WithRowsBetween()` or by `WithWindowVia()`, never both.
 

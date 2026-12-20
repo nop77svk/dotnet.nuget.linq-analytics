@@ -1,9 +1,9 @@
-namespace NoP77svk.LinqAnalytics.Internal;
+namespace NoP77svk.Linq.Analytics.Internal;
 
 using System;
 using System.Collections.Generic;
 
-using NoP77svk.LinqAnalytics;
+using NoP77svk.Linq.Analytics;
 
 internal static class GeneralisedAnalytics
 {

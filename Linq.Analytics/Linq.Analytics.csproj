@@ -3,10 +3,10 @@
 		<TargetFramework>netstandard2.1</TargetFramework>
 		<OutputType>Library</OutputType>
 
-		<RootNamespace>NoP77svk.LinqAnalytics</RootNamespace>
-		<AssemblyName>NoP77svk.LinqAnalytics.Core</AssemblyName>
+		<RootNamespace>NoP77svk.Linq.Analytics</RootNamespace>
+		<AssemblyName>NoP77svk.Linq.Analytics</AssemblyName>
 
-		<PackageId>NoP77svk.LinqAnalytics.Core</PackageId>
+		<PackageId>NoP77svk.Linq.Analytics</PackageId>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageIcon>linq-analytics.png</PackageIcon>
 		<PackageLicenseExpression>CC-BY-SA-4.0</PackageLicenseExpression>
@@ -22,7 +22,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<InternalsVisibleTo Include="NoP77svk.LinqAnalytics.Core.Tests" />
+		<InternalsVisibleTo Include="NoP77svk.Linq.Analytics.Tests" />
 	</ItemGroup>
 
 	<ItemGroup>

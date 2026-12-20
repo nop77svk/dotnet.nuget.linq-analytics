@@ -1,4 +1,4 @@
-namespace NoP77svk.LinqAnalytics.Core.Tests;
+namespace NoP77svk.Linq.Analytics.Tests;
 
 using System;
 using System.Collections.Generic;

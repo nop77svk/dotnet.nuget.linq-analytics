@@ -1,8 +1,8 @@
-namespace NoP77svk.LinqAnalytics.Core.Tests;
+namespace NoP77svk.Linq.Analytics.Tests;
 
 using System;
 using System.Collections.Generic;
-using NoP77svk.LinqAnalytics.Internal;
+using NoP77svk.Linq.Analytics.Internal;
 using Xunit;
 
 public class GeneralisedAnalyticsNullCheckTests

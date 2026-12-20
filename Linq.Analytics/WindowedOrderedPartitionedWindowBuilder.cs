@@ -1,6 +1,6 @@
-namespace NoP77svk.LinqAnalytics;
+namespace NoP77svk.Linq.Analytics;
 
-using NoP77svk.LinqAnalytics.Internal;
+using NoP77svk.Linq.Analytics.Internal;
 
 public class WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>
 {

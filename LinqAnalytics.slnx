@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="LinqAnalytics.Core/LinqAnalytics.Core.csproj" />
-  <Project Path="LinqAnalytics.Core.Tests/LinqAnalytics.Core.Tests.csproj" />
+  <Project Path="Linq.Analytics/Linq.Analytics.csproj" />
+  <Project Path="Linq.Analytics.Tests/Linq.Analytics.Tests.csproj" />
 </Solution>

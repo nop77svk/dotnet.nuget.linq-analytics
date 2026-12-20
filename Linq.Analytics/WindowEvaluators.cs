@@ -1,4 +1,4 @@
-namespace NoP77svk.LinqAnalytics;
+namespace NoP77svk.Linq.Analytics;
 
 public static class WindowEvaluators
 {
