@@ -18,18 +18,34 @@ IEnumerable<AnalyticalWindow<MyRow>> windows = rows.Window().Result();
 
 This is the equivalent of `<analytical function> over (partition by null order by null rows between unbounded preceding and current row)`.
 
+Windows can optionally order the complete input set immediately after `Window()`:
+
+```csharp
+var ordered = rows
+    .Window()
+        .OrderBy(row => row.Timestamp)
+        .WithRowsBetween(-2, 0)
+        .Result();
+```
+
+This is the equivalent of `<analytical function> over (order by Timestamp rows between 2 preceding and current row)`.
+
 Windows can be partitioned and further configured with row offsets or a custom range evaluator:
 
 ```csharp
 var partitioned = rows
     .Window()
         .PartitionBy(row => row.Category)
-        .WithRowsBetween(-2, 0)
+        .OrderByDescending(row => row.Timestamp)
+        .WithRowsBetween(-1, 1)
         .Result();
 ```
 
-This is the equivalent of `<analytical function> over (partition by Category order by null rows between unbounded preceding and current row)`.
+Ordering after `PartitionBy()` applies independently within each partition. This is the equivalent of `<analytical function> over (partition by Category order by Timestamp desc rows between 1 preceding and 1 following)`.
 
+`OrderBy()` and `OrderByDescending()` also accept an `IComparer<TOrderKey>` as an optional second argument.
+
+```csharp
 var ranged = rows
     .Window()
         .WithRangeOf(evaluateRange)
