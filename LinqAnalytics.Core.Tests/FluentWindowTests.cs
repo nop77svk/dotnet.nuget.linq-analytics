@@ -220,7 +220,7 @@ public class FluentWindowTests
     public void Window_PartitionBy_With_NullKeySelector_Throws_ArgumentNullException()
     {
         // Arrange
-        const string expected = "keySelector";
+        const string expected = "partitionKeySelector";
         int[] testRowset = [1, 2, 3];
 
         // Act
@@ -235,7 +235,7 @@ public class FluentWindowTests
     public void Window_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
     {
         // Arrange
-        const string expected = "evaluator";
+        const string expected = "windowCandidateEvaluator";
         int[] testRowset = [1, 2, 3];
 
         // Act
@@ -250,7 +250,7 @@ public class FluentWindowTests
     public void Window_WithRowsBetween_PartitionBy_With_NullKeySelector_Throws_ArgumentNullException()
     {
         // Arrange
-        const string expected = "keySelector";
+        const string expected = "partitionKeySelector";
         int[] testRowset = [1, 2, 3];
 
         // Act
@@ -268,12 +268,11 @@ public class FluentWindowTests
     public void Window_PartitionBy_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
     {
         // Arrange
-        const string expected = "evaluator";
+        const string expected = "windowCandidateEvaluator";
         int[] testRowset = [1, 2, 3];
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
-            () => testRowset.Over().PartitionBy(row => row % 2).WindowVia(null!)
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over().PartitionBy(row => row % 2).WindowVia(null!)
         );
 
         string? actual = exception.ParamName;
