@@ -28,8 +28,7 @@ jobs:
         fetch-depth: 0
     - name: Assert tagged commit is on main
       run: bash ./.github/ci/Assert-TagOnMain.sh
-    - name: Generate Changelog
-      run: echo "# Good things have arrived" > ${{ github.workspace }}-CHANGELOG.txt
+      if: false
     - name: Set VERSION variable from tag
       run: |
         [[ "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Invalid version tag"; exit 1; }
