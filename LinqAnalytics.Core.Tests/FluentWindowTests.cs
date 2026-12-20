@@ -202,10 +202,10 @@ public class FluentWindowTests
     }
 
     [Fact]
-    public void Window_With_NullInputData_Throws_ArgumentNullException()
+    public void Window_With_NullInput_Throws_ArgumentNullException()
     {
         // Arrange
-        const string expected = "data";
+        const string expected = "input";
         IEnumerable<int> testRowset = null!;
 
         // Act

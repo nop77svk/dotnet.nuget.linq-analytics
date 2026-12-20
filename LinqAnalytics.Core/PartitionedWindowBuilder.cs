@@ -13,11 +13,6 @@ public class PartitionedWindowBuilder<TDataRow, TPartitionKey>
         _partitionKeySelector = partitionKeySelector;
     }
 
-    internal PartitionedWindowBuilder(IEnumerable<TDataRow> input)
-        : this(input, partitionKeySelector: null)
-    {
-    }
-
     public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> OrderBy<TOrderKey>(Func<TDataRow, TOrderKey> orderKeySelector)
         => orderKeySelector is not null
             ? new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, orderKeySelector, Ordering.Ascending)
