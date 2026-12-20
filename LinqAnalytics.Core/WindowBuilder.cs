@@ -20,7 +20,7 @@ public class WindowBuilder<TDataRow>
         => new PartitionedWindowBuilder<TDataRow, int>(_input, partitionKeySelector: null)
         .OrderBy(orderKeySelector);
 
-    public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WindowVia(WindowEvaluators.InWindowEvaluator<TDataRow>? windowCandidateEvaluator)
+    public WindowedOrderedPartitionedWindowBuilder<TDataRow, int, int> WindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
         => new OrderedPartitionedWindowBuilder<TDataRow, int, int>(_input, partitionKeySelector: null, orderKeySelector: null, ordering: Ordering.Ascending)
         .WindowVia(windowCandidateEvaluator);
 

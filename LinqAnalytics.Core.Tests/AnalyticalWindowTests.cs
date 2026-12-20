@@ -22,21 +22,6 @@ public class AnalyticalWindowTests
     }
 
     [Fact]
-    public void PartitionedConstructor_Exposes_RowKeyAndWindow()
-    {
-        // Arrange
-        int[] window = [1, 2, 3];
-
-        // Act
-        PartitionedAnalyticalWindow<int, string> actual = new(2, "first", window);
-
-        // Assert
-        Assert.Equal(2, actual.Row);
-        Assert.Equal("first", actual.Key);
-        Assert.Same(window, actual.Window);
-    }
-
-    [Fact]
     public void Constructor_With_EmptyWindow_Exposes_EmptyWindow()
     {
         // Arrange
@@ -52,6 +37,7 @@ public class AnalyticalWindowTests
     public void Default_Has_DefaultRow_And_NullWindow()
     {
         // Arrange
+
         // Act
         AnalyticalWindow<int> actual = default;
 

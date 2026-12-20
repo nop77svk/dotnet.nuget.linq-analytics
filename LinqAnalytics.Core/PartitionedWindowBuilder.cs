@@ -24,14 +24,14 @@ public class PartitionedWindowBuilder<TDataRow, TPartitionKey>
     public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey> OrderByDescending<TOrderKey>(Func<TDataRow, TOrderKey> orderKeySelector)
         => new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, TOrderKey>(_input, _partitionKeySelector, orderKeySelector, Ordering.Descending);
 
-    public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, int> WindowVia(WindowEvaluators.InWindowEvaluator<TDataRow>? windowCandidateEvaluator)
-        => new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, int>(_input, _partitionKeySelector, null, Ordering.Ascending)
+    public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, int> WindowVia(WindowEvaluators.InWindowEvaluator<TDataRow> windowCandidateEvaluator)
+        => new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, int>(_input, _partitionKeySelector, orderKeySelector: null, ordering: Ordering.Ascending)
         .WindowVia(windowCandidateEvaluator);
 
     public WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, int> WithRowsBetween(int? preceding, int? following)
         => WindowVia(WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
     public IEnumerable<AnalyticalWindow<TDataRow>> Result()
-        => new WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, int>(_input, _partitionKeySelector, orderKeySelector: null, ordering: Ordering.Ascending, null)
+        => new WindowedOrderedPartitionedWindowBuilder<TDataRow, TPartitionKey, int>(_input, _partitionKeySelector, orderKeySelector: null, ordering: Ordering.Ascending, windowCandidateEvaluator: null)
         .Result();
 }

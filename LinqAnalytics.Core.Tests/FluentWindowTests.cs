@@ -9,87 +9,23 @@ using Xunit;
 public class FluentWindowTests
 {
     [Fact]
-    public void FluentBuilders_ExposeOnly_RenamedEvaluatorMethods()
-    {
-        // Arrange
-        string[] expected = ["WithRangeOf", "WithRowsBetween"];
-        Type[] builderTypes =
-        [
-            typeof(WindowBuilder<int>),
-            typeof(PartitionedWindowBuilder<int, int>)
-        ];
-
-        // Act
-        string[] actual = builderTypes
-            .SelectMany(type => type
-                .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
-                .Select(method => method.Name)
-                .Where(
-                    name => name.Contains("RangeOf", StringComparison.Ordinal)
-                        || name.Contains("RowsBetween", StringComparison.Ordinal)
-                ))
-            .Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal)
-            .ToArray();
-
-        // Assert
-        Assert.Equal(expected, actual);
-    }
-
-    [Fact]
-    public void ConfiguredWindowBuilder_ExposesNoEvaluatorMethods()
-    {
-        // Arrange
-        string[] expected = ["PartitionBy", "Result"];
-
-        // Act
-        string[] actual = typeof(ConfiguredWindowBuilder<int>)
-            .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
-            .Select(method => method.Name)
-            .Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal)
-            .ToArray();
-
-        // Assert
-        Assert.Equal(expected, actual);
-    }
-
-    [Fact]
-    public void ConfiguredPartitionedWindowBuilder_ExposesNoEvaluatorMethods()
-    {
-        // Arrange
-        string[] expected = ["Result"];
-
-        // Act
-        string[] actual = typeof(ConfiguredPartitionedWindowBuilder<int, int>)
-            .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
-            .Select(method => method.Name)
-            .Distinct(StringComparer.Ordinal)
-            .Order(StringComparer.Ordinal)
-            .ToArray();
-
-        // Assert
-        Assert.Equal(expected, actual);
-    }
-
-    [Fact]
     public void Window_WithRowsBetween_PartitionBy_Result_UsesConfiguredEvaluator()
     {
         // Arrange
         int[] testRowset = [1, 2, 3, 4];
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
+        IEnumerable<AnalyticalWindow<int>> expected =
         [
-            new(1, 1, new[] { 1, 3 }),
-            new(3, 1, new[] { 1, 3 }),
-            new(2, 0, new[] { 2, 4 }),
-            new(4, 0, new[] { 2, 4 })
+            new(1, [1, 3]),
+            new(3, [1, 3]),
+            new(2, [2, 4]),
+            new(4, [2, 4])
         ];
 
         // Act
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
-            .Window()
-                .WithRowsBetween(-1, 1)
+        IEnumerable<AnalyticalWindow<int>> actual = testRowset
+            .Over()
                 .PartitionBy(row => row % 2)
+                .WithRowsBetween(-1, 1)
                 .Result();
 
         // Assert
@@ -101,19 +37,19 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 2, 3, 4, 5, 6];
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
+        IEnumerable<AnalyticalWindow<int>> expected =
         [
-            new(1, 1, new[] { 1 }),
-            new(3, 1, new[] { 1, 3 }),
-            new(5, 1, new[] { 1, 3, 5 }),
-            new(2, 0, new[] { 2 }),
-            new(4, 0, new[] { 2, 4 }),
-            new(6, 0, new[] { 2, 4, 6 })
+            new(1, [1]),
+            new(3, [1, 3]),
+            new(5, [1, 3, 5]),
+            new(2, [2]),
+            new(4, [2, 4]),
+            new(6, [2, 4, 6])
         ];
 
         // Act
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
-            .Window()
+        IEnumerable<AnalyticalWindow<int>> actual = testRowset
+            .Over()
                 .PartitionBy(row => row % 2)
                 .Result();
 
@@ -135,7 +71,7 @@ public class FluentWindowTests
 
         // Act
         IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
-            .Window()
+            .Over()
                 .Result()
             .ToTuples();
 
@@ -148,19 +84,19 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 2, 3, 4, 5, 6];
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
+        IEnumerable<AnalyticalWindow<int>> expected =
         [
-            new(1, 1, new[] { 1, 3 }),
-            new(3, 1, new[] { 1, 3, 5 }),
-            new(5, 1, new[] { 3, 5 }),
-            new(2, 0, new[] { 2, 4 }),
-            new(4, 0, new[] { 2, 4, 6 }),
-            new(6, 0, new[] { 4, 6 })
+            new(1, [1, 3]),
+            new(3, [1, 3, 5]),
+            new(5, [3, 5]),
+            new(2, [2, 4]),
+            new(4, [2, 4, 6]),
+            new(6, [4, 6])
         ];
 
         // Act
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
-            .Window()
+        IEnumerable<AnalyticalWindow<int>> actual = testRowset
+            .Over()
                 .PartitionBy(row => row % 2)
                 .WithRowsBetween(-1, 1)
                 .Result();
@@ -174,6 +110,7 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 2, 3, 4];
+
         IEnumerable<(int Row, IEnumerable<int> Window)> expected =
         [
             (1, new[] { 1 }),
@@ -184,8 +121,8 @@ public class FluentWindowTests
 
         // Act
         IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
-            .Window()
-                .WithRowsBetween(-1, 0)
+            .Over()
+                .WithRowsBetween(-1, WindowEvaluators.CurrentRow)
                 .Result()
             .ToTuples();
 
@@ -198,31 +135,31 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 3, 2, 4, 6, 8];
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
+        IEnumerable<AnalyticalWindow<int>> expected =
         [
-            new(1, 1, new[] { 1, 3 }),
-            new(3, 1, new[] { 1, 3 }),
-            new(2, 0, new[] { 2, 4 }),
-            new(4, 0, new[] { 2, 4, 6 }),
-            new(6, 0, new[] { 4, 6, 8 }),
-            new(8, 0, new[] { 6, 8 })
+            new(1, [1, 3]),
+            new(3, [1, 3]),
+            new(2, [2, 4]),
+            new(4, [2, 4, 6]),
+            new(6, [4, 6, 8]),
+            new(8, [6, 8])
         ];
 
         static int EvaluateRange(int currentRow, int candidateOffset, int candidateRow)
         {
             return (candidateRow - currentRow) switch
             {
-                < -2 => -1,
-                > 2 => 1,
-                _ => 0
+                < -2 => WindowEvaluators.CandidateOutOfWindow,
+                > 2 => WindowEvaluators.CandidateNotYetInWindow,
+                _ => WindowEvaluators.CandidateInWindow
             };
         }
 
         // Act
-        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
-            .Window()
+        IEnumerable<AnalyticalWindow<int>> actual = testRowset
+            .Over()
                 .PartitionBy(row => row % 2)
-                .WithRangeOf(EvaluateRange)
+                .WindowVia(EvaluateRange)
                 .Result();
 
         // Assert
@@ -234,6 +171,7 @@ public class FluentWindowTests
     {
         // Arrange
         int[] testRowset = [1, 2, 4, 5];
+
         IEnumerable<(int Row, IEnumerable<int> Window)> expected =
         [
             (1, new[] { 1, 2 }),
@@ -246,16 +184,16 @@ public class FluentWindowTests
         {
             return (candidateRow - currentRow) switch
             {
-                < -1 => -1,
-                > 1 => 1,
-                _ => 0
+                < -1 => WindowEvaluators.CandidateOutOfWindow,
+                > 1 => WindowEvaluators.CandidateNotYetInWindow,
+                _ => WindowEvaluators.CandidateInWindow
             };
         }
 
         // Act
         IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
-            .Window()
-                .WithRangeOf(EvaluateRange)
+            .Over()
+                .WindowVia(EvaluateRange)
                 .Result()
             .ToTuples();
 
@@ -271,7 +209,7 @@ public class FluentWindowTests
         IEnumerable<int> testRowset = null!;
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window());
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over());
         string? actual = exception.ParamName;
 
         // Assert
@@ -286,7 +224,7 @@ public class FluentWindowTests
         int[] testRowset = [1, 2, 3];
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window().PartitionBy<int>(null!));
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over().PartitionBy<int>(null!));
         string? actual = exception.ParamName;
 
         // Assert
@@ -301,7 +239,7 @@ public class FluentWindowTests
         int[] testRowset = [1, 2, 3];
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window().WithRangeOf(null!));
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over().WindowVia(null!));
         string? actual = exception.ParamName;
 
         // Assert
@@ -313,14 +251,13 @@ public class FluentWindowTests
     {
         // Arrange
         const string expected = "keySelector";
-        const int noPreceding = 0;
-        const int noFollowing = 0;
         int[] testRowset = [1, 2, 3];
 
         // Act
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
-            () => testRowset.Window().WithRowsBetween(noPreceding, noFollowing).PartitionBy<int>(null!)
+            () => testRowset.Over().PartitionBy<int>(null!).WithRowsBetween(WindowEvaluators.CurrentRow, WindowEvaluators.CurrentRow)
         );
+
         string? actual = exception.ParamName;
 
         // Assert
@@ -336,8 +273,9 @@ public class FluentWindowTests
 
         // Act
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
-            () => testRowset.Window().PartitionBy(row => row % 2).WithRangeOf(null!)
+            () => testRowset.Over().PartitionBy(row => row % 2).WindowVia(null!)
         );
+
         string? actual = exception.ParamName;
 
         // Assert

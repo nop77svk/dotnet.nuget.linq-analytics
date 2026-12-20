@@ -2,6 +2,13 @@ namespace NoP77svk.LinqAnalytics;
 
 public static class WindowEvaluators
 {
+    public const int CandidateOutOfWindow = -1;
+    public const int CandidateInWindow = 0;
+    public const int CandidateNotYetInWindow = 1;
+
+    public static readonly int? UnboundedRows = null;
+    public static readonly int? CurrentRow = 0;
+
     /// <summary>
     /// Detect if <typeparamref name="TDataRow"/> <paramref name="windowCandidateRow"/> with offset <paramref name="windowCandidateRowOffset"/> from <typeparamref name="TDataRow"/> <paramref name="currentRow"/> falls inside its window.
     /// </summary>
@@ -16,11 +23,11 @@ public static class WindowEvaluators
     public static InWindowEvaluator<TDataRow> RowsBetween<TDataRow>(int? preceding, int? following)
         => (_, offset, _)
         => preceding is not null && offset < preceding
-            ? -1
+            ? CandidateOutOfWindow
             : following is not null && offset > following
-                ? 1
-                : 0;
+                ? CandidateNotYetInWindow
+                : CandidateInWindow;
 
     public static InWindowEvaluator<TDataRow> Default<TDataRow>()
-        => RowsBetween<TDataRow>(null, 0);
+        => RowsBetween<TDataRow>(preceding: UnboundedRows, following: CurrentRow);
 }
