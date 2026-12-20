@@ -102,7 +102,7 @@ var ranged = values
         .Result();
 ```
 
-This is the equivalent of `<analytical function> over (partition by null order by null range between 1 preceding and 1 following)`.
+This is the equivalent of `<analytical function> over (partition by null order by <some integer value> range between 1 preceding and 1 following)`.
 
 A window is configured either by `WithRowsBetween()` or by `WithWindowVia()`, never both.
 
