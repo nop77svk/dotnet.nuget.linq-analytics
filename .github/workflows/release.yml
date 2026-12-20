@@ -32,7 +32,6 @@ jobs:
 
     - name: Assert tagged commit is on main
       run: bash ./.github/ci/Assert-TagOnMain.sh
-      if: false
 
     - name: Set VERSION variable from tag
       run: |
