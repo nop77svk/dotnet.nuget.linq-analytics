@@ -91,32 +91,27 @@ public class FluentWindowTests
         const int oddKey = 1;
         const int onePreceding = -1;
         const int noFollowing = 0;
-        (int Key, int Row, string Window)[] expected =
+        PartitionedAnalyticalWindow<int, int>[] expected =
         [
-            (evenKey, 2, "2"),
-            (evenKey, 4, "2,4"),
-            (evenKey, 6, "4,6"),
-            (oddKey, 1, "1"),
-            (oddKey, 3, "1,3"),
-            (oddKey, 5, "3,5")
+            new(2, evenKey, [2]),
+            new(4, evenKey, [2, 4]),
+            new(6, evenKey, [4, 6]),
+            new(1, oddKey, [1]),
+            new(3, oddKey, [1, 3]),
+            new(5, oddKey, [3, 5])
         ];
 
         // Act
-        (int Key, int Row, string Window)[] actual = testRowset
+        PartitionedAnalyticalWindow<int, int>[] actual = testRowset
             .Window()
                 .PartitionBy(row => row % 2)
                 .OrderBy(row => row)
                 .WithRowsBetween(onePreceding, noFollowing)
                 .Result()
-            .Select(result => (
-                result.Key,
-                result.Row,
-                string.Join(",", result.Window)
-            ))
             .ToArray();
 
         // Assert
-        Assert.Equal(expected, actual);
+        Assert.Equivalent(expected, actual);
     }
 
     [Fact]
@@ -126,31 +121,26 @@ public class FluentWindowTests
         int[] testRowset = [6, 3, 4, 1, 2, 5];
         const int evenKey = 0;
         const int oddKey = 1;
-        (int Key, int Row, string Window)[] expected =
+        PartitionedAnalyticalWindow<int, int>[] expected =
         [
-            (evenKey, 6, "6"),
-            (evenKey, 4, "6,4"),
-            (evenKey, 2, "6,4,2"),
-            (oddKey, 5, "5"),
-            (oddKey, 3, "5,3"),
-            (oddKey, 1, "5,3,1")
+            new(6, evenKey, [6]),
+            new(4, evenKey, [6, 4]),
+            new(2, evenKey, [6, 4, 2]),
+            new(5, oddKey, [5]),
+            new(3, oddKey, [5, 3]),
+            new(1, oddKey, [5, 3, 1])
         ];
 
         // Act
-        (int Key, int Row, string Window)[] actual = testRowset
+        PartitionedAnalyticalWindow<int, int>[] actual = testRowset
             .Window()
                 .PartitionBy(row => row % 2)
                 .OrderByDescending(row => row)
                 .Result()
-            .Select(result => (
-                result.Key,
-                result.Row,
-                string.Join(",", result.Window)
-            ))
             .ToArray();
 
         // Assert
-        Assert.Equal(expected, actual);
+        Assert.Equivalent(expected, actual);
     }
 
     [Fact]
