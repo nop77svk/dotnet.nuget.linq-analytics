@@ -15,7 +15,7 @@ For `IEnumerable<T>` only atm. Support for `IQueryable<T>` planned in the future
 Calling `Over()` on any `IEnumerable<T>` starts an analytical window configuration. By default the window spans from the first row up to the current row:
 
 ```csharp
-using NoP77svk.LinqAnalytics;
+using NoP77svk.Linq.Analytics;
 
 IEnumerable<AnalyticalWindow<MyRow>> windows = rows
     .Over()
