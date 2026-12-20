@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 using NoP77svk.LinqAnalytics;
 
-internal static class GeneralisedAnalytics
+public static class GeneralisedAnalytics
 {
     // 2do! Rework to return IGrouping<TPartitionKey, TAnalysedRow>.
     public static IEnumerable<(TPartitionKey Key, TAnalysedRow Row)> PartitionBy<TDataRow, TAnalysedRow, TPartitionKey>(
