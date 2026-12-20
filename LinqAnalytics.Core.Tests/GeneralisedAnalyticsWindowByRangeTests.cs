@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
-public class WindowByRangeTests
+public class GeneralisedAnalyticsWindowByRangeTests
 {
     [Fact]
     public void WindowBy_With_RangeBetween_OnePreceding_And_OneFollowing()

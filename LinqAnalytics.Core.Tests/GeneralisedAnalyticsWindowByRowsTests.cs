@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
-public class WindowByRowsTests
+public class GeneralisedAnalyticsWindowByRowsTests
 {
     [Fact]
     public void WindowBy_With_RowsBetween_UnboundedPreceding_And_CurrentRow()

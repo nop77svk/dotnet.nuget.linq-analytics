@@ -6,7 +6,7 @@ using System.Linq;
 using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
-public class WindowByTests
+public class GeneralisedAnalyticsWindowByTests
 {
     private const int NoOffset = 0;
     private const int OnePreceding = -1;
