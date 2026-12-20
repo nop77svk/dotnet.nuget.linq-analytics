@@ -27,7 +27,7 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
     )
         => new(_data, _keySelector, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
-    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey> WithRangeOf(
+    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey> EvaluatedBy(
         WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
@@ -40,6 +40,84 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
             _data,
             _keySelector,
             evaluator
+        );
+    }
+
+    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey>
+        WithRangeBetween<TRangeValue, TRangeValueOffset>(
+            Func<TDataRow, TRangeValue> evaluatableValueSelector,
+            TRangeValueOffset lower,
+            TRangeValueOffset upper
+        )
+        where TRangeValueOffset : struct
+        => WithRangeBetween(
+            evaluatableValueSelector,
+            (TRangeValueOffset?)lower,
+            (TRangeValueOffset?)upper
+        );
+
+    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey>
+        WithRangeBetween<TRangeValue, TRangeValueOffset>(
+            Func<TDataRow, TRangeValue> evaluatableValueSelector,
+            TRangeValueOffset? lower,
+            TRangeValueOffset? upper
+        )
+        where TRangeValueOffset : struct
+        => WithRangeBetween(
+            evaluatableValueSelector,
+            lower,
+            IntervalBoundary.Inclusive,
+            upper,
+            IntervalBoundary.Inclusive
+        );
+
+    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey>
+        WithRangeBetween<TRangeValue, TRangeValueOffset>(
+            Func<TDataRow, TRangeValue> evaluatableValueSelector,
+            TRangeValueOffset lower,
+            IntervalBoundary lowerBoundary,
+            TRangeValueOffset upper,
+            IntervalBoundary upperBoundary
+        )
+        where TRangeValueOffset : struct
+        => WithRangeBetween(
+            evaluatableValueSelector,
+            (TRangeValueOffset?)lower,
+            lowerBoundary,
+            (TRangeValueOffset?)upper,
+            upperBoundary
+        );
+
+    public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey>
+        WithRangeBetween<TRangeValue, TRangeValueOffset>(
+            Func<TDataRow, TRangeValue> evaluatableValueSelector,
+            TRangeValueOffset? lower,
+            IntervalBoundary lowerBoundary,
+            TRangeValueOffset? upper,
+            IntervalBoundary upperBoundary
+        )
+        where TRangeValueOffset : struct
+    {
+        if (evaluatableValueSelector is null)
+        {
+            throw new ArgumentNullException(nameof(evaluatableValueSelector));
+        }
+
+        WindowEvaluators.InWindowEvaluator<TRangeValue> rangeEvaluator =
+            WindowEvaluators.RangeBetween<TRangeValue, TRangeValueOffset>(
+                lower,
+                lowerBoundary,
+                upper,
+                upperBoundary
+            );
+
+        return EvaluatedBy(
+            (currentRow, offset, candidateRow) =>
+                rangeEvaluator(
+                    evaluatableValueSelector(currentRow),
+                    offset,
+                    evaluatableValueSelector(candidateRow)
+                )
         );
     }
 

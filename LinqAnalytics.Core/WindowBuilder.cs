@@ -38,7 +38,7 @@ public sealed class WindowBuilder<TDataRow>
     public ConfiguredWindowBuilder<TDataRow> WithRowsBetween(int? preceding, int? following)
         => new(data, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
-    public ConfiguredWindowBuilder<TDataRow> WithRangeOf(
+    public ConfiguredWindowBuilder<TDataRow> EvaluatedBy(
         WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
     {
@@ -48,6 +48,80 @@ public sealed class WindowBuilder<TDataRow>
         }
 
         return new ConfiguredWindowBuilder<TDataRow>(data, evaluator);
+    }
+
+    public ConfiguredWindowBuilder<TDataRow> WithRangeBetween<TRangeValue, TRangeValueOffset>(
+        Func<TDataRow, TRangeValue> evaluatableValueSelector,
+        TRangeValueOffset lower,
+        TRangeValueOffset upper
+    )
+        where TRangeValueOffset : struct
+        => WithRangeBetween(
+            evaluatableValueSelector,
+            (TRangeValueOffset?)lower,
+            (TRangeValueOffset?)upper
+        );
+
+    public ConfiguredWindowBuilder<TDataRow> WithRangeBetween<TRangeValue, TRangeValueOffset>(
+        Func<TDataRow, TRangeValue> evaluatableValueSelector,
+        TRangeValueOffset? lower,
+        TRangeValueOffset? upper
+    )
+        where TRangeValueOffset : struct
+        => WithRangeBetween(
+            evaluatableValueSelector,
+            lower,
+            IntervalBoundary.Inclusive,
+            upper,
+            IntervalBoundary.Inclusive
+        );
+
+    public ConfiguredWindowBuilder<TDataRow> WithRangeBetween<TRangeValue, TRangeValueOffset>(
+        Func<TDataRow, TRangeValue> evaluatableValueSelector,
+        TRangeValueOffset lower,
+        IntervalBoundary lowerBoundary,
+        TRangeValueOffset upper,
+        IntervalBoundary upperBoundary
+    )
+        where TRangeValueOffset : struct
+        => WithRangeBetween(
+            evaluatableValueSelector,
+            (TRangeValueOffset?)lower,
+            lowerBoundary,
+            (TRangeValueOffset?)upper,
+            upperBoundary
+        );
+
+    public ConfiguredWindowBuilder<TDataRow> WithRangeBetween<TRangeValue, TRangeValueOffset>(
+        Func<TDataRow, TRangeValue> evaluatableValueSelector,
+        TRangeValueOffset? lower,
+        IntervalBoundary lowerBoundary,
+        TRangeValueOffset? upper,
+        IntervalBoundary upperBoundary
+    )
+        where TRangeValueOffset : struct
+    {
+        if (evaluatableValueSelector is null)
+        {
+            throw new ArgumentNullException(nameof(evaluatableValueSelector));
+        }
+
+        WindowEvaluators.InWindowEvaluator<TRangeValue> rangeEvaluator =
+            WindowEvaluators.RangeBetween<TRangeValue, TRangeValueOffset>(
+                lower,
+                lowerBoundary,
+                upper,
+                upperBoundary
+            );
+
+        return EvaluatedBy(
+            (currentRow, offset, candidateRow) =>
+                rangeEvaluator(
+                    evaluatableValueSelector(currentRow),
+                    offset,
+                    evaluatableValueSelector(candidateRow)
+                )
+        );
     }
 
     public IEnumerable<AnalyticalWindow<TDataRow>> Result()

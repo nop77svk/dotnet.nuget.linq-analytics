@@ -12,7 +12,7 @@ public class FluentWindowTests
     public void FluentBuilders_ExposeOnly_RenamedEvaluatorMethods()
     {
         // Arrange
-        string[] expected = ["WithRangeOf", "WithRowsBetween"];
+        string[] expected = ["EvaluatedBy", "WithRangeBetween", "WithRowsBetween"];
         Type[] builderTypes =
         [
             typeof(WindowBuilder<int>),
@@ -25,7 +25,8 @@ public class FluentWindowTests
                 .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
                 .Select(method => method.Name)
                 .Where(
-                    name => name.Contains("RangeOf", StringComparison.Ordinal)
+                    name => name.Contains("EvaluatedBy", StringComparison.Ordinal)
+                        || name.Contains("RangeBetween", StringComparison.Ordinal)
                         || name.Contains("RowsBetween", StringComparison.Ordinal)
                 ))
             .Distinct(StringComparer.Ordinal)
@@ -194,7 +195,7 @@ public class FluentWindowTests
     }
 
     [Fact]
-    public void Window_PartitionBy_WithRangeOf_Result_UsesSpecifiedEvaluator()
+    public void Window_PartitionBy_EvaluatedBy_Result_UsesSpecifiedEvaluator()
     {
         // Arrange
         int[] testRowset = [1, 3, 2, 4, 6, 8];
@@ -222,7 +223,7 @@ public class FluentWindowTests
         IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
             .Window()
                 .PartitionBy(row => row % 2)
-                .WithRangeOf(EvaluateRange)
+                .EvaluatedBy(EvaluateRange)
                 .Result();
 
         // Assert
@@ -230,7 +231,7 @@ public class FluentWindowTests
     }
 
     [Fact]
-    public void Window_WithRangeOf_Result_UsesSpecifiedEvaluator()
+    public void Window_EvaluatedBy_Result_UsesSpecifiedEvaluator()
     {
         // Arrange
         int[] testRowset = [1, 2, 4, 5];
@@ -255,7 +256,7 @@ public class FluentWindowTests
         // Act
         IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
             .Window()
-                .WithRangeOf(EvaluateRange)
+                .EvaluatedBy(EvaluateRange)
                 .Result()
             .ToTuples();
 
@@ -294,14 +295,14 @@ public class FluentWindowTests
     }
 
     [Fact]
-    public void Window_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
+    public void Window_EvaluatedBy_With_NullEvaluator_Throws_ArgumentNullException()
     {
         // Arrange
         const string expected = "evaluator";
         int[] testRowset = [1, 2, 3];
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window().WithRangeOf(null!));
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window().EvaluatedBy(null!));
         string? actual = exception.ParamName;
 
         // Assert
@@ -328,7 +329,7 @@ public class FluentWindowTests
     }
 
     [Fact]
-    public void Window_PartitionBy_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
+    public void Window_PartitionBy_EvaluatedBy_With_NullEvaluator_Throws_ArgumentNullException()
     {
         // Arrange
         const string expected = "evaluator";
@@ -336,7 +337,91 @@ public class FluentWindowTests
 
         // Act
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
-            () => testRowset.Window().PartitionBy(row => row % 2).WithRangeOf(null!)
+            () => testRowset.Window().PartitionBy(row => row % 2).EvaluatedBy(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_WithRangeBetween_Result_UsesInclusiveOffsetRange()
+    {
+        // Arrange
+        DateTime baseTime = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        DateTime[] testRowset =
+        [
+            baseTime,
+            baseTime.AddSeconds(30),
+            baseTime.AddMinutes(1),
+            baseTime.AddMinutes(2)
+        ];
+        IEnumerable<(DateTime Row, IEnumerable<DateTime> Window)> expected =
+        [
+            (testRowset[0], new[] { testRowset[0] }),
+            (testRowset[1], new[] { testRowset[0], testRowset[1] }),
+            (testRowset[2], new[] { testRowset[0], testRowset[1], testRowset[2] }),
+            (testRowset[3], new[] { testRowset[2], testRowset[3] })
+        ];
+
+        // Act
+        IEnumerable<(DateTime Row, IEnumerable<DateTime> Window)> actual = testRowset
+            .Window()
+            .WithRangeBetween<DateTime, DateTime, TimeSpan>(
+                row => row,
+                TimeSpan.FromMinutes(-1),
+                TimeSpan.Zero
+            )
+            .Result()
+            .ToTuples();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_WithRangeBetween_Result_UsesExclusiveBoundaries()
+    {
+        // Arrange
+        int[] testRowset = [1, 2, 3, 4, 5, 6];
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> expected =
+        [
+            new(1, 1, Array.Empty<int>()),
+            new(3, 1, Array.Empty<int>()),
+            new(5, 1, Array.Empty<int>()),
+            new(2, 0, Array.Empty<int>()),
+            new(4, 0, Array.Empty<int>()),
+            new(6, 0, Array.Empty<int>())
+        ];
+
+        // Act
+        IEnumerable<PartitionedAnalyticalWindow<int, int>> actual = testRowset
+            .Window()
+            .PartitionBy(row => row % 2)
+            .WithRangeBetween(
+                row => row,
+                0,
+                IntervalBoundary.Exclusive,
+                0,
+                IntervalBoundary.Exclusive
+            )
+            .Result();
+
+        // Assert
+        Assert.Equivalent(expected, actual);
+    }
+
+    [Fact]
+    public void Window_WithRangeBetween_With_NullSelector_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "evaluatableValueSelector";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().WithRangeBetween<int, int>(null!, -1, 1)
         );
         string? actual = exception.ParamName;
 

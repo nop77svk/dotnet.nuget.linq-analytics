@@ -7,6 +7,78 @@ using Xunit;
 public class WindowByRangeTests
 {
     [Fact]
+    public void WindowBy_With_RangeBetween_IncludesExactBoundaries()
+    {
+        // Arrange
+        List<int> testRowset = [0, 1, 2, 3];
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected =
+        [
+            (0, [0, 1]),
+            (1, [0, 1, 2]),
+            (2, [0, 1, 2, 3]),
+            (3, [1, 2, 3])
+        ];
+
+        // Act
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .WindowBy(WindowEvaluators.RangeBetween<int, int>(-2, 1))
+            .ToTuples();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void WindowBy_With_RangeBetween_ExcludesExactBoundaries()
+    {
+        // Arrange
+        List<int> testRowset = [0, 1, 2, 3];
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected =
+        [
+            (0, []),
+            (1, [0]),
+            (2, [1]),
+            (3, [2])
+        ];
+
+        // Act
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .WindowBy(
+                WindowEvaluators.RangeBetween<int, int>(
+                    -2,
+                    IntervalBoundary.Exclusive,
+                    0,
+                    IntervalBoundary.Exclusive
+                )
+            )
+            .ToTuples();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void WindowBy_With_RangeBetween_And_UnboundedLimits_UsesAvailableRows()
+    {
+        // Arrange
+        List<int> testRowset = [0, 1, 2];
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected =
+        [
+            (0, [0, 1, 2]),
+            (1, [0, 1, 2]),
+            (2, [0, 1, 2])
+        ];
+
+        // Act
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .WindowBy(WindowEvaluators.RangeBetween<int, int>(null, null))
+            .ToTuples();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void WindowBy_With_RangeBetween_OnePreceding_And_OneFollowing()
     {
         // Arrange
