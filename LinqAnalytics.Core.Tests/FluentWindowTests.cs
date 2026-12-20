@@ -9,6 +9,151 @@ using Xunit;
 public class FluentWindowTests
 {
     [Fact]
+    public void FluentBuilders_ExposeOrderMethodsOnlyAtInitialStages()
+    {
+        // Arrange
+        Type[] expected =
+        [
+            typeof(PartitionedWindowBuilder<,>),
+            typeof(WindowBuilder<>)
+        ];
+
+        // Act
+        Type[] actual = typeof(WindowBuilder<>)
+            .Assembly
+            .GetTypes()
+            .Where(type => type
+                .GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
+                .Any(method => method.Name is "OrderBy" or "OrderByDescending"))
+            .ToArray();
+
+        // Assert
+        Assert.Equivalent(expected, actual);
+    }
+
+    [Fact]
+    public void Window_OrderBy_WithRowsBetween_Result_OrdersCompleteInput()
+    {
+        // Arrange
+        int[] testRowset = [4, 1, 3, 2];
+        const int onePreceding = -1;
+        const int noFollowing = 0;
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected =
+        [
+            (1, [1]),
+            (2, [1, 2]),
+            (3, [2, 3]),
+            (4, [3, 4])
+        ];
+
+        // Act
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .Window()
+                .OrderBy(row => row)
+                .WithRowsBetween(onePreceding, noFollowing)
+                .Result()
+            .ToTuples();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_OrderByDescending_Result_OrdersCompleteInputDescending()
+    {
+        // Arrange
+        int[] testRowset = [1, 4, 2, 3];
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected =
+        [
+            (4, [4]),
+            (3, [4, 3]),
+            (2, [4, 3, 2]),
+            (1, [4, 3, 2, 1])
+        ];
+
+        // Act
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .Window()
+                .OrderByDescending(row => row)
+                .Result()
+            .ToTuples();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_OrderBy_WithRowsBetween_Result_OrdersEachPartition()
+    {
+        // Arrange
+        int[] testRowset = [6, 3, 4, 1, 2, 5];
+        const int evenKey = 0;
+        const int oddKey = 1;
+        const int onePreceding = -1;
+        const int noFollowing = 0;
+        (int Key, int Row, string Window)[] expected =
+        [
+            (evenKey, 2, "2"),
+            (evenKey, 4, "2,4"),
+            (evenKey, 6, "4,6"),
+            (oddKey, 1, "1"),
+            (oddKey, 3, "1,3"),
+            (oddKey, 5, "3,5")
+        ];
+
+        // Act
+        (int Key, int Row, string Window)[] actual = testRowset
+            .Window()
+                .PartitionBy(row => row % 2)
+                .OrderBy(row => row)
+                .WithRowsBetween(onePreceding, noFollowing)
+                .Result()
+            .Select(result => (
+                result.Key,
+                result.Row,
+                string.Join(",", result.Window)
+            ))
+            .ToArray();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_OrderByDescending_Result_OrdersEachPartitionDescending()
+    {
+        // Arrange
+        int[] testRowset = [6, 3, 4, 1, 2, 5];
+        const int evenKey = 0;
+        const int oddKey = 1;
+        (int Key, int Row, string Window)[] expected =
+        [
+            (evenKey, 6, "6"),
+            (evenKey, 4, "6,4"),
+            (evenKey, 2, "6,4,2"),
+            (oddKey, 5, "5"),
+            (oddKey, 3, "5,3"),
+            (oddKey, 1, "5,3,1")
+        ];
+
+        // Act
+        (int Key, int Row, string Window)[] actual = testRowset
+            .Window()
+                .PartitionBy(row => row % 2)
+                .OrderByDescending(row => row)
+                .Result()
+            .Select(result => (
+                result.Key,
+                result.Row,
+                string.Join(",", result.Window)
+            ))
+            .ToArray();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void FluentBuilders_ExposeOnly_RenamedEvaluatorMethods()
     {
         // Arrange
@@ -302,6 +447,112 @@ public class FluentWindowTests
 
         // Act
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Window().WithRangeOf(null!));
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_OrderBy_With_NullKeySelector_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "keySelector";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().OrderBy<int>(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_OrderByDescending_With_NullKeySelector_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "keySelector";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().OrderByDescending<int>(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_OrderBy_With_NullKeySelector_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "keySelector";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().PartitionBy(row => row % 2).OrderBy<int>(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_OrderByDescending_With_NullKeySelector_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "keySelector";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().PartitionBy(row => row % 2).OrderByDescending<int>(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_OrderBy_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "evaluator";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Window().OrderBy(row => row).WithRangeOf(null!)
+        );
+        string? actual = exception.ParamName;
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_OrderBy_WithRangeOf_With_NullEvaluator_Throws_ArgumentNullException()
+    {
+        // Arrange
+        const string expected = "evaluator";
+        int[] testRowset = [1, 2, 3];
+
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset
+                .Window()
+                    .PartitionBy(row => row % 2)
+                    .OrderBy(row => row)
+                    .WithRangeOf(null!)
+        );
         string? actual = exception.ParamName;
 
         // Assert

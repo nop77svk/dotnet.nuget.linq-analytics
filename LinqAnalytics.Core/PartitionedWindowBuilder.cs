@@ -27,6 +27,52 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
     )
         => new(_data, _keySelector, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
+    public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey> OrderBy<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector
+    )
+        => OrderBy(keySelector, comparer: null);
+
+    public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey> OrderBy<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector,
+        IComparer<TOrderKey>? comparer
+    )
+    {
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        return new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey>(
+            _data,
+            _keySelector,
+            _evaluator,
+            rows => rows.OrderBy(keySelector, comparer)
+        );
+    }
+
+    public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey> OrderByDescending<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector
+    )
+        => OrderByDescending(keySelector, comparer: null);
+
+    public OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey> OrderByDescending<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector,
+        IComparer<TOrderKey>? comparer
+    )
+    {
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        return new OrderedPartitionedWindowBuilder<TDataRow, TPartitionKey>(
+            _data,
+            _keySelector,
+            _evaluator,
+            rows => rows.OrderByDescending(keySelector, comparer)
+        );
+    }
+
     public ConfiguredPartitionedWindowBuilder<TDataRow, TPartitionKey> WithRangeOf(
         WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )

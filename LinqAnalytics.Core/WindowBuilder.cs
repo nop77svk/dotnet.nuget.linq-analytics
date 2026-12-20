@@ -38,6 +38,44 @@ public sealed class WindowBuilder<TDataRow>
     public ConfiguredWindowBuilder<TDataRow> WithRowsBetween(int? preceding, int? following)
         => new(data, WindowEvaluators.RowsBetween<TDataRow>(preceding, following));
 
+    public OrderedWindowBuilder<TDataRow> OrderBy<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector
+    )
+        => OrderBy(keySelector, comparer: null);
+
+    public OrderedWindowBuilder<TDataRow> OrderBy<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector,
+        IComparer<TOrderKey>? comparer
+    )
+    {
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        return new OrderedWindowBuilder<TDataRow>(data.OrderBy(keySelector, comparer));
+    }
+
+    public OrderedWindowBuilder<TDataRow> OrderByDescending<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector
+    )
+        => OrderByDescending(keySelector, comparer: null);
+
+    public OrderedWindowBuilder<TDataRow> OrderByDescending<TOrderKey>(
+        Func<TDataRow, TOrderKey> keySelector,
+        IComparer<TOrderKey>? comparer
+    )
+    {
+        if (keySelector is null)
+        {
+            throw new ArgumentNullException(nameof(keySelector));
+        }
+
+        return new OrderedWindowBuilder<TDataRow>(
+            data.OrderByDescending(keySelector, comparer)
+        );
+    }
+
     public ConfiguredWindowBuilder<TDataRow> WithRangeOf(
         WindowEvaluators.InWindowEvaluator<TDataRow> evaluator
     )
