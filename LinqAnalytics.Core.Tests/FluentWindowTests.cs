@@ -83,6 +83,41 @@ public class FluentWindowTests
     }
 
     [Fact]
+    public void Window_OrderBy_WithRangeOf_Result_UsesOrderedRows()
+    {
+        // Arrange
+        int[] testRowset = [4, 1, 3, 2];
+        IEnumerable<(int Row, IEnumerable<int> Window)> expected =
+        [
+            (1, [1, 2]),
+            (2, [1, 2, 3]),
+            (3, [2, 3, 4]),
+            (4, [3, 4])
+        ];
+
+        static int EvaluateRange(int currentRow, int candidateOffset, int candidateRow)
+        {
+            return (candidateRow - currentRow) switch
+            {
+                < -1 => -1,
+                > 1 => 1,
+                _ => 0
+            };
+        }
+
+        // Act
+        IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
+            .Window()
+                .OrderBy(row => row)
+                .WithRangeOf(EvaluateRange)
+                .Result()
+            .ToTuples();
+
+        // Assert
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
     public void Window_PartitionBy_OrderBy_WithRowsBetween_Result_OrdersEachPartition()
     {
         // Arrange
@@ -136,6 +171,46 @@ public class FluentWindowTests
             .Window()
                 .PartitionBy(row => row % 2)
                 .OrderByDescending(row => row)
+                .Result()
+            .ToArray();
+
+        // Assert
+        Assert.Equivalent(expected, actual);
+    }
+
+    [Fact]
+    public void Window_PartitionBy_OrderBy_WithRangeOf_Result_UsesOrderedPartitions()
+    {
+        // Arrange
+        int[] testRowset = [6, 3, 4, 1, 2, 5];
+        const int evenKey = 0;
+        const int oddKey = 1;
+        PartitionedAnalyticalWindow<int, int>[] expected =
+        [
+            new(2, evenKey, [2, 4]),
+            new(4, evenKey, [2, 4, 6]),
+            new(6, evenKey, [4, 6]),
+            new(1, oddKey, [1, 3]),
+            new(3, oddKey, [1, 3, 5]),
+            new(5, oddKey, [3, 5])
+        ];
+
+        static int EvaluateRange(int currentRow, int candidateOffset, int candidateRow)
+        {
+            return (candidateRow - currentRow) switch
+            {
+                < -2 => -1,
+                > 2 => 1,
+                _ => 0
+            };
+        }
+
+        // Act
+        PartitionedAnalyticalWindow<int, int>[] actual = testRowset
+            .Window()
+                .PartitionBy(row => row % 2)
+                .OrderBy(row => row)
+                .WithRangeOf(EvaluateRange)
                 .Result()
             .ToArray();
 
