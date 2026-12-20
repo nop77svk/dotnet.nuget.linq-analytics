@@ -9,13 +9,19 @@ public sealed class ConfiguredOrderedPartitionedWindowBuilder<TDataRow, TPartiti
     private readonly IEnumerable<TDataRow> _data;
     private readonly Func<TDataRow, TPartitionKey> _keySelector;
     private readonly WindowEvaluators.InWindowEvaluator<TDataRow> _evaluator;
-    private readonly Func<IEnumerable<TDataRow>, IEnumerable<TDataRow>> _orderRows;
+    private readonly Func<
+        IEnumerable<(int Index, TDataRow Row)>,
+        IEnumerable<(int Index, TDataRow Row)>
+    > _orderRows;
 
     internal ConfiguredOrderedPartitionedWindowBuilder(
         IEnumerable<TDataRow> data,
         Func<TDataRow, TPartitionKey> keySelector,
         WindowEvaluators.InWindowEvaluator<TDataRow> evaluator,
-        Func<IEnumerable<TDataRow>, IEnumerable<TDataRow>> orderRows
+        Func<
+            IEnumerable<(int Index, TDataRow Row)>,
+            IEnumerable<(int Index, TDataRow Row)>
+        > orderRows
     )
     {
         _data = data;
@@ -26,7 +32,14 @@ public sealed class ConfiguredOrderedPartitionedWindowBuilder<TDataRow, TPartiti
 
     public IEnumerable<PartitionedAnalyticalWindow<TDataRow, TPartitionKey>> Result()
         => _data
-            .PartitionBy(_keySelector, rows => _orderRows(rows).WindowBy(_evaluator))
+            .PartitionBy(
+                _keySelector,
+                rows => OrderedPartitionedWindowFunctions.WindowBy(
+                    rows,
+                    _orderRows,
+                    _evaluator
+                )
+            )
             .Select(result => new PartitionedAnalyticalWindow<TDataRow, TPartitionKey>(
                 result.Row.Row,
                 result.Key,

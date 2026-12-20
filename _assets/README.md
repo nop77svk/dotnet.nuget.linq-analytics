@@ -41,7 +41,7 @@ var partitioned = rows
         .Result();
 ```
 
-Ordering after `PartitionBy()` applies independently within each partition. This is the equivalent of `<analytical function> over (partition by Category order by Timestamp desc rows between 1 preceding and 1 following)`.
+Ordering after `PartitionBy()` applies independently within each partition while rows returned by `Result()` remain in their original partition and row order. This is the equivalent of `<analytical function> over (partition by Category order by Timestamp desc rows between 1 preceding and 1 following)`.
 
 `OrderBy()` and `OrderByDescending()` also accept an `IComparer<TOrderKey>` as an optional second argument.
 

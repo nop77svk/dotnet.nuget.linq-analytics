@@ -46,7 +46,7 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
             _data,
             _keySelector,
             _evaluator,
-            rows => rows.OrderBy(keySelector, comparer)
+            rows => rows.OrderBy(row => keySelector(row.Row), comparer)
         );
     }
 
@@ -69,7 +69,7 @@ public sealed class PartitionedWindowBuilder<TDataRow, TPartitionKey>
             _data,
             _keySelector,
             _evaluator,
-            rows => rows.OrderByDescending(keySelector, comparer)
+            rows => rows.OrderByDescending(row => keySelector(row.Row), comparer)
         );
     }
 

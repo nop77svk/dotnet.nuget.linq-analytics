@@ -128,11 +128,11 @@ public class FluentWindowTests
         const int noFollowing = 0;
         PartitionedAnalyticalWindow<int, int>[] expected =
         [
-            new(2, evenKey, [2]),
-            new(4, evenKey, [2, 4]),
             new(6, evenKey, [4, 6]),
-            new(1, oddKey, [1]),
+            new(4, evenKey, [2, 4]),
+            new(2, evenKey, [2]),
             new(3, oddKey, [1, 3]),
+            new(1, oddKey, [1]),
             new(5, oddKey, [3, 5])
         ];
 
@@ -161,9 +161,9 @@ public class FluentWindowTests
             new(6, evenKey, [6]),
             new(4, evenKey, [6, 4]),
             new(2, evenKey, [6, 4, 2]),
-            new(5, oddKey, [5]),
             new(3, oddKey, [5, 3]),
-            new(1, oddKey, [5, 3, 1])
+            new(1, oddKey, [5, 3, 1]),
+            new(5, oddKey, [5])
         ];
 
         // Act
@@ -187,11 +187,11 @@ public class FluentWindowTests
         const int oddKey = 1;
         PartitionedAnalyticalWindow<int, int>[] expected =
         [
-            new(2, evenKey, [2, 4]),
-            new(4, evenKey, [2, 4, 6]),
             new(6, evenKey, [4, 6]),
-            new(1, oddKey, [1, 3]),
+            new(4, evenKey, [2, 4, 6]),
+            new(2, evenKey, [2, 4]),
             new(3, oddKey, [1, 3, 5]),
+            new(1, oddKey, [1, 3]),
             new(5, oddKey, [3, 5])
         ];
 
