@@ -6,7 +6,7 @@ using System.Linq;
 using NoP77svk.LinqAnalytics.Internal;
 using Xunit;
 
-public class PartitionByTests
+public class GeneralisedAnalyticsPartitionByTests
 {
     private const int OddKey = 1;
     private const int EvenKey = 0;

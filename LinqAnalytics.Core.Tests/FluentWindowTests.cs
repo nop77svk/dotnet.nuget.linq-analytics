@@ -122,7 +122,7 @@ public class FluentWindowTests
         // Act
         IEnumerable<(int Row, IEnumerable<int> Window)> actual = testRowset
             .Over()
-                .WithRowsBetween(-1, WindowEvaluators.CurrentRow)
+                .WithRowsBetween(WindowRows.Previous, WindowRows.Current)
                 .Result()
             .ToTuples();
 
@@ -149,9 +149,9 @@ public class FluentWindowTests
         {
             return (candidateRow - currentRow) switch
             {
-                < -2 => WindowEvaluators.CandidateOutOfWindow,
-                > 2 => WindowEvaluators.CandidateNotYetInWindow,
-                _ => WindowEvaluators.CandidateInWindow
+                < -2 => WindowCandidate.OutOfWindow,
+                > 2 => WindowCandidate.NotYetInWindow,
+                _ => WindowCandidate.InWindow
             };
         }
 
@@ -184,9 +184,9 @@ public class FluentWindowTests
         {
             return (candidateRow - currentRow) switch
             {
-                < -1 => WindowEvaluators.CandidateOutOfWindow,
-                > 1 => WindowEvaluators.CandidateNotYetInWindow,
-                _ => WindowEvaluators.CandidateInWindow
+                < -1 => WindowCandidate.OutOfWindow,
+                > 1 => WindowCandidate.NotYetInWindow,
+                _ => WindowCandidate.InWindow
             };
         }
 
@@ -209,7 +209,10 @@ public class FluentWindowTests
         IEnumerable<int> testRowset = null!;
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over());
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Over()
+        );
+
         string? actual = exception.ParamName;
 
         // Assert
@@ -224,7 +227,10 @@ public class FluentWindowTests
         int[] testRowset = [1, 2, 3];
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over().PartitionBy<int>(null!));
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Over().PartitionBy<int>(null!)
+        );
+
         string? actual = exception.ParamName;
 
         // Assert
@@ -239,7 +245,10 @@ public class FluentWindowTests
         int[] testRowset = [1, 2, 3];
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over().WindowVia(null!));
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Over().WindowVia(null!)
+        );
+
         string? actual = exception.ParamName;
 
         // Assert
@@ -255,7 +264,7 @@ public class FluentWindowTests
 
         // Act
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
-            () => testRowset.Over().PartitionBy<int>(null!).WithRowsBetween(WindowEvaluators.CurrentRow, WindowEvaluators.CurrentRow)
+            () => testRowset.Over().PartitionBy<int>(null!).WithRowsBetween(WindowRows.Current, WindowRows.Current)
         );
 
         string? actual = exception.ParamName;
@@ -272,7 +281,8 @@ public class FluentWindowTests
         int[] testRowset = [1, 2, 3];
 
         // Act
-        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() => testRowset.Over().PartitionBy(row => row % 2).WindowVia(null!)
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => testRowset.Over().PartitionBy(row => row % 2).WindowVia(null!)
         );
 
         string? actual = exception.ParamName;
