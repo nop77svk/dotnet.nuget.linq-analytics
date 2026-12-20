@@ -20,4 +20,7 @@ public static class WindowEvaluators
             : following is not null && offset > following
                 ? 1
                 : 0;
+
+    public static InWindowEvaluator<TDataRow> Default<TDataRow>()
+        => RowsBetween<TDataRow>(null, 0);
 }
