@@ -1,6 +1,8 @@
 # .NET LINQ analytics
 
-.NET equivalents of SQL's analytical functions. For `IEnumerable<T>` only atm.
+.NET equivalents of SQL's analytical functions.
+
+For `IEnumerable<T>` only atm. Support for `IQueryable<T>` planned in the future.
 
 ## Features
 
@@ -22,9 +24,22 @@ IEnumerable<AnalyticalWindow<MyRow>> windows = rows
 
 This is the equivalent of `<analytical function> over (partition by null order by null rows between unbounded preceding and current row)`.
 
-Each `AnalyticalWindow<T>` is a record struct holding the current `Row` and its `Window` (the rows falling into the window).
+The fluent chain is `Over()` → `PartitionBy()` → `OrderBy()`/`OrderByDescending()` → `WithRowsBetween()`/`WithWindowVia()` → `Result()`. Every step except `Over()` and `Result()` is optional, and each step can be used at most once.
 
-The fluent chain is `Over()` → `PartitionBy()` → `OrderBy()`/`OrderByDescending()` → `WithRowsBetween()`/`WithWindowVia()` → `Result()`. Every step except `Over()` and `Result()` is optional, and each step can be used at most once. `PartitionBy()` can be skipped, but `OrderBy()` must not be called before it.
+Each resulting `AnalyticalWindow<T>` is a record struct holding the current `Row` and its `Window` (the rows falling into the window). As for the specific SQL functions (`avg`, `sum`, `count`, `row_number`, `max`, etc.) you'll have to chain the existing LINQ functions (`Mean()`, `Sum()`, `Count()`, `Select()` override with element index, `Max()`, etc., respectively) working on the returned `Window` property.
+
+### Full chain of methods
+
+```csharp
+IEnumerable<AnalyticalWindow<MyRow>> windows = rows
+    .Over()
+        .PartitionBy(row => row.Category)
+        .OrderBy(row => row.Date)
+        .WithRowsBetween(WindowRows.Unbounded, WindowRows.Current)
+        .Result();
+```
+
+This is the equivalent of `<analytical function> over (partition by Category order by Date rows between 2 preceding and current row)`.
 
 ### Partitioning
 
